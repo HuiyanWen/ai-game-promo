@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI玩游戏：畅玩开放大世界的智能体</title>
+<link rel="icon" type="image/svg+xml" href="images/logo.svg?v=4">
+<link rel="alternate icon" type="image/png" href="images/favicon.png?v=4">
+<style>
+  :root{
+    --bg:#ffffff; --bg-soft:#f6f7fb; --ink:#141824; --ink-2:#4a5266; --ink-3:#8a91a3;
+    --line:#e6e8ef; --brand:#4f46e5; --brand-2:#0ea5e9; --accent:#f59e0b; --ok:#10b981;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;-webkit-font-smoothing:antialiased}
+  a{color:var(--brand);text-decoration:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  section{padding:72px 0;scroll-margin-top:56px}
+  section.soft{background:var(--bg-soft)}
+  h2{font-size:30px;line-height:1.3;text-align:center;margin-bottom:12px;letter-spacing:.5px}
+  .sub{max-width:760px;margin:0 auto 40px;text-align:center;color:var(--ink-2);font-size:16px}
+  h3{font-size:20px;margin-bottom:8px}
+
+  /* nav */
+  nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
+  .logo{font-weight:700;font-size:17px;color:var(--ink);display:flex;align-items:center;gap:8px}
+  .logo i{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,var(--brand),var(--brand-2));display:inline-block}
+  nav ul{display:flex;gap:22px;list-style:none;font-size:14px}
+  nav ul a{color:var(--ink-2)} nav ul a:hover{color:var(--brand)}
+
+  /* hero */
+  .hero{padding:96px 0 64px;text-align:center;background:
+    radial-gradient(800px 360px at 15% 0%,rgba(79,70,229,.10),transparent 60%),
+    radial-gradient(700px 360px at 90% 10%,rgba(14,165,233,.10),transparent 60%)}
+  .eyebrow{display:inline-block;font-size:13px;color:var(--brand);background:rgba(79,70,229,.08);padding:4px 12px;border-radius:999px;font-weight:600;letter-spacing:0;line-height:1.5;white-space:nowrap}
+  .h1-box{display:inline-flex;align-items:flex-start;gap:12px;flex-wrap:wrap;justify-content:center}
+  .h1-box .eyebrow{margin-top:4px;font-size:12px;padding:3px 10px;border:1px solid rgba(79,70,229,.18);background:rgba(79,70,229,.06)}
+  .hero h1{font-size:42px;line-height:1.3;letter-spacing:.3px;margin-bottom:18px;font-weight:700}
+  .hero h1 .t-sub{font-weight:600;color:var(--ink)}
+  .hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--brand),var(--brand-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.lead{max-width:780px;margin:0 auto 28px;font-size:18px;color:var(--ink-2)}
+  .tags{display:flex;flex-wrap:nowrap;gap:10px;justify-content:center;margin-bottom:0}
+  .tag{font-size:13px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink-2);display:inline-flex;align-items:center;gap:6px}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .d-llm{background:var(--brand)} .d-rl{background:var(--accent)} .d-nav{background:var(--brand-2)}
+  .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:11px 22px;border-radius:999px;font-size:15px;font-weight:600;border:1px solid var(--line);color:var(--ink);background:#fff;transition:.2s}
+  .btn:hover{border-color:var(--brand);color:var(--brand)}
+  .btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .btn.primary:hover{background:var(--brand);border-color:var(--brand);color:#fff}
+
+  /* feature cards */
+  .stats-wrap{max-width:1200px;margin:40px auto 0;padding:0 24px;text-align:left}
+  .sep{font-style:normal;color:var(--ink-3);margin:0 4px}
+  .kw-l{font-style:normal;font-size:12px;font-weight:600;color:var(--ink-2);background:var(--bg-soft);border:1px solid var(--line);border-radius:5px;padding:1px 7px;white-space:nowrap}
+  .kw-l.in{margin:0 3px}
+  .feat-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+  .feat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px;box-shadow:0 6px 20px rgba(20,24,36,.04);display:flex;flex-direction:column}
+  .feat-h{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .feat-h b,.adv b{background:linear-gradient(90deg,var(--brand),var(--brand-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .feat-h b{font-size:19px}
+  .f-ico,.a-ico{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,rgba(79,70,229,.10),rgba(14,165,233,.10));display:inline-flex;align-items:center;justify-content:center;font-size:17px;flex:0 0 auto}
+  .kv{list-style:none;display:grid;grid-template-columns:max-content 1fr;column-gap:14px;row-gap:11px;align-items:center;align-content:center;flex:1}
+  .kv li{display:contents;font-size:14px;color:var(--ink)}
+  .kv li .kw-l{justify-self:start}
+  .kv li>span{font-size:14px;color:var(--ink)}
+  .adv-row{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+  .adv{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;transition:.2s}
+  .adv:hover,.feat:hover{border-color:rgba(79,70,229,.35);transform:translateY(-2px)}
+  .feat{transition:.2s}
+  .adv .a-ico{width:30px;height:30px;font-size:15px;margin-bottom:10px}
+  .adv b{display:block;font-size:15px;margin-bottom:6px}
+  .adv p{font-size:13px;line-height:1.9;color:var(--ink-2)}
+  .adv .kw-l.in{font-size:11.5px;padding:0 6px;margin:0 2px}
+  @media (max-width:980px){
+    .adv-row{display:flex;flex-wrap:wrap}
+    .adv{flex:1 1 calc(33.33% - 16px)}
+  }
+  @media (max-width:680px){
+    .feat-row{grid-template-columns:1fr}
+    .adv-row{grid-template-columns:repeat(2,1fr)}
+  }
+
+  /* tabs (通用) */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:22px}
+  .tab{padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:14px;color:var(--ink-2);transition:.2s;font-family:inherit}
+  .tab:hover{border-color:var(--brand);color:var(--brand)}
+  .tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .panel{display:none}
+  .panel.on{display:block}
+
+  /* 使用入口 */
+  .entry-img{max-width:960px;margin:0 auto 36px;border:1px dashed #c7cbf5;border-radius:16px;background:#fff;overflow:hidden}
+  .entry-img.loaded{border:1px solid var(--line);box-shadow:0 10px 30px rgba(20,24,36,.06)}
+  .entry-img img{display:block;width:100%;height:auto}
+  .entry-ph{aspect-ratio:16/7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--ink-3);font-size:14px;background:linear-gradient(135deg,#f3f4ff,#eef8fd)}
+  .entry-ph .ico{font-size:30px}
+  .entry-ph code,.note code,.step .body code{font-family:Consolas,monospace;font-size:12.5px;background:#fff;border:1px solid var(--line);padding:1px 6px;border-radius:4px;color:var(--ink-2)}
+  .qs{max-width:960px;margin:0 auto}
+  .qs .panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+  .step{display:flex;gap:14px;margin-bottom:16px}
+  .step:last-child{margin-bottom:0}
+  .num{flex:0 0 26px;height:26px;border-radius:50%;background:rgba(79,70,229,.1);color:var(--brand);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+  .step .body{flex:1;min-width:0}
+  .step .body p{font-size:14px;color:var(--ink-2);margin-bottom:6px}
+  .cmd{position:relative;background:#f3f4f8;border:1px solid var(--line);border-radius:10px;padding:12px 70px 12px 14px;font-family:"JetBrains Mono",Consolas,monospace;font-size:13px;color:#1f2937;word-break:break-all}
+  .copy{position:absolute;right:8px;top:8px;font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink-2)}
+  .copy:hover{color:var(--brand);border-color:var(--brand)}
+  .note{font-size:13px;color:var(--ink-3);margin-top:6px}
+
+  /* 能力展示 */
+  .demo-head{text-align:center;max-width:760px;margin:0 auto 22px}
+  .demo-head h3{font-size:22px;margin-bottom:6px}
+  .demo-head p{font-size:15px;color:var(--ink-2)}
+  .demo-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .demo-grid.wide{grid-template-columns:1fr;max-width:960px;margin:0 auto}
+  .clip{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
+  .media{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#eef0fb,#e6f4fb);display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .media video{width:100%;height:100%;object-fit:cover;display:block;cursor:pointer}
+  .ph{text-align:center;color:var(--ink-3);font-size:13px}
+  .ph .play{width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 4px 16px rgba(20,24,36,.08);display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+  .ph .play:after{content:"";border-left:14px solid var(--brand);border-top:9px solid transparent;border-bottom:9px solid transparent;margin-left:4px}
+  .clip .cap{padding:12px 16px;font-size:14px;color:var(--ink);text-align:center}
+  .clip .cap small{display:block;color:var(--ink-3);font-size:12.5px}
+
+  /* 业界方案对比 */
+  .tbl-wrap{overflow-x:auto}
+  .tbl{width:100%;min-width:920px;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;font-size:13.5px}
+  .tbl th,.tbl td{padding:13px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.65}
+  .tbl tr:last-child td{border-bottom:none}
+  .tbl thead th{background:var(--bg-soft);font-size:14px;color:var(--ink-2);font-weight:600}
+  .tbl thead th small{display:block;font-weight:400;color:var(--ink-3);font-size:12px;margin-top:2px}
+  .tbl td:first-child{font-weight:600;white-space:nowrap;width:96px}
+  .tbl td.them{color:var(--ink-3);width:23%}
+  .tbl td.them b{color:var(--ink-2)}
+  .tbl td.us{color:var(--ink);background:rgba(79,70,229,.045);width:34%}
+  .tbl thead th.us{color:var(--brand);background:rgba(79,70,229,.08)}
+  .tbl td.us b{color:var(--brand)}
+  .tbl-note{margin-top:14px;font-size:12.5px;color:var(--ink-3);line-height:1.85}
+  .tbl-note b{color:var(--ink-2)}
+  .tbl-note code{font-family:Consolas,monospace;font-size:12px;background:#fff;border:1px solid var(--line);padding:0 5px;border-radius:4px;color:var(--ink-2)}
+
+  /* 已搭建流水线 */
+  .pipes{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .pipe-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px;display:flex;flex-direction:column;transition:.2s}
+  .pipe-card:hover{border-color:rgba(79,70,229,.35);transform:translateY(-2px)}
+  .pipe-card .ph-h{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .pipe-card .ph-h b{font-size:17px}
+  .pipe-card p{font-size:14px;color:var(--ink-2);flex:1}
+  .pipe-foot{display:flex;align-items:center;justify-content:space-between;margin-top:16px;gap:10px;flex-wrap:wrap}
+  .pipe-foot .tg{display:flex;gap:6px;flex-wrap:wrap}
+  .go{font-size:13px;font-weight:600;padding:6px 14px;border-radius:999px;background:var(--ink);color:#fff;white-space:nowrap}
+  .go:hover{background:var(--brand)}
+  .pipe-join{margin-top:28px;border-radius:18px;padding:26px 30px;display:flex;align-items:center;gap:20px;color:#fff;background:linear-gradient(120deg,var(--brand),var(--brand-2));box-shadow:0 14px 36px rgba(79,70,229,.28);position:relative;overflow:hidden}
+  .pipe-join:after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.10);pointer-events:none}
+  .pipe-join .j-ico{flex:0 0 52px;height:52px;border-radius:14px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:26px}
+  .pipe-join .j-txt{flex:1;min-width:0}
+  .pipe-join b{display:block;font-size:20px;margin-bottom:4px;color:#fff}
+  .pipe-join p{font-size:14.5px;line-height:1.7;color:rgba(255,255,255,.92)}
+  .pipe-join .j-act{position:relative;z-index:1;flex:none}
+  .j-btn{display:inline-block;padding:11px 22px;border:0;border-radius:999px;background:#fff;color:var(--brand);font-family:inherit;font-size:15px;font-weight:700;white-space:nowrap;box-shadow:0 4px 14px rgba(20,24,36,.15);transition:.15s;cursor:pointer}
+  .j-btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(20,24,36,.22);color:var(--brand)}
+  @media (max-width:760px){ .pipe-join{flex-direction:column;align-items:flex-start} }
+  .toc-fb{display:block;width:calc(100% - 8px);margin:0 4px 12px;padding:9px 12px;border:0;border-radius:10px;font-family:inherit;font-size:13px;font-weight:600;text-align:center;color:#fff;background:linear-gradient(120deg,var(--brand),var(--brand-2));transition:.15s;cursor:pointer}
+  .toc-fb:hover{opacity:.9;color:#fff}
+  footer .f-sep{margin:0 12px;color:var(--line)}
+  footer a{color:var(--brand)}
+  footer a:hover{text-decoration:underline}
+
+  /* 能力边界 */
+  details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}
+  summary{cursor:pointer;font-weight:600;font-size:15px}
+  details ul{margin:10px 0 2px 20px;font-size:14px;color:var(--ink-2)}
+
+  footer{padding:36px 0;text-align:center;color:var(--ink-2);font-size:15px;font-weight:600;border-top:1px solid var(--line)}
+
+  @media (max-width:860px){
+    .hero h1{font-size:32px} nav ul{display:none}
+    .demo-grid,.pipes{grid-template-columns:1fr}
+  }
+  /* ===== 左侧目录导航 ===== */
+  .toc{position:fixed;left:0;top:0;bottom:0;width:208px;background:#fbfbfe;border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;z-index:30}
+  .toc .logo{font-size:15px;margin:0 8px 22px}
+  .toc-nav{display:flex;flex-direction:column;gap:2px;flex:1;overflow-y:auto}
+  .toc-nav a{display:block;font-size:14px;color:var(--ink-2);padding:7px 12px;border-radius:8px;border-left:2px solid transparent;transition:.15s}
+  .toc-nav a:hover{background:rgba(79,70,229,.06);color:var(--brand)}
+  .toc-nav a.on{background:rgba(79,70,229,.08);color:var(--brand);font-weight:600;border-left-color:var(--brand)}
+  .toc-sub{display:flex;flex-direction:column;gap:1px;margin:0 0 4px 14px;border-left:1px solid var(--line)}
+  .toc-sub a{font-size:13px;padding:5px 12px;border-radius:0 8px 8px 0}
+  .toc-foot{font-size:12px;color:var(--ink-3);padding:12px 8px 0;border-top:1px solid var(--line)}
+  .topbar{display:none}
+  .main{margin-left:208px}
+  section,.hero{scroll-margin-top:0}
+  @media (max-width:1100px){
+    .toc{display:none}
+    .main{margin-left:0}
+    .topbar{display:flex;position:sticky;top:0;z-index:20;height:52px;align-items:center;padding:0 20px;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+    section{scroll-margin-top:52px}
+  }
+
+  /* ===== 首屏卡片 ===== */
+  .stats-wrap{max-width:1320px}
+  .feat-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:16px}
+  .adv-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  .feat{padding:20px 22px}
+  .kv li>span{font-size:13.5px}
+  .feat-p{font-size:14px;line-height:1.8;color:var(--ink);margin:auto 0}
+  .sep{margin:0 3px}
+  /* 前沿模型能力：三行，标签 + 说明 */
+  .tri{display:flex;flex-direction:column;gap:10px;flex:1;justify-content:center}
+  .tri>div{display:flex;align-items:center;gap:10px}
+  .tri .kw-l{flex:0 0 100px;text-align:center;box-sizing:border-box}
+  .tri p{font-size:13.5px;line-height:1.65;color:var(--ink)}
+  @media (max-width:980px){
+    .feat-row{grid-template-columns:1fr}
+    .adv-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:680px){
+    .feat-row,.adv-row,.tri{grid-template-columns:1fr}
+    .tri>div{padding-left:0;border-left:none}
+  }
+  /* 右下角常驻的更新记录（不折叠、不可关闭） */
+  .cl-fab{position:fixed;right:20px;bottom:20px;z-index:70;width:308px;max-width:calc(100vw - 40px);max-height:calc(100vh - 40px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px rgba(20,24,36,.18);padding:14px 16px;animation:clIn .18s ease-out}
+  @keyframes clIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .cl-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .cl-head b{font-size:13.5px}
+  .cl-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .cl-list li{display:grid;grid-template-columns:auto 1fr;gap:8px;font-size:12.5px;line-height:1.6;color:var(--ink-2)}
+  .cl-list li i{font-style:normal;color:var(--brand);background:rgba(79,70,229,.08);border-radius:5px;padding:0 6px;font-size:11.5px;line-height:20px;height:20px;font-variant-numeric:tabular-nums}
+  @media (max-width:680px){.cl-fab{right:14px;bottom:14px;padding:12px 14px}}
+
+  /* ===== 使用入口 / 能力展示 ===== */
+  .sub-block{max-width:960px;margin:0 auto 48px;scroll-margin-top:24px}
+  .sub-block:last-child{margin-bottom:0}
+  .sub-h{font-size:20px;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+  .sub-h:before{content:"";width:4px;height:18px;border-radius:2px;background:linear-gradient(var(--brand),var(--brand-2))}
+  .sub-p{font-size:14px;color:var(--ink-2);margin:-6px 0 14px}
+  .entry-img{margin-bottom:0}
+  #entry h2{margin-bottom:28px}
+  .toc-sub a.cur{color:var(--brand);font-weight:600}
+  .demo-block{margin-bottom:44px;scroll-margin-top:24px}
+  .demo-block:last-child{margin-bottom:0}
+  .demo-block .demo-head{text-align:left;max-width:none;margin:0 0 16px}
+  .demo-block .demo-head h3{display:flex;align-items:center;gap:10px;font-size:20px;margin-bottom:4px}
+  .demo-block .demo-head p{font-size:14px}
+  /* 视频完整显示，不裁切；决策面板 */
+  .media video{object-fit:contain;background:#0f1220}
+  .clip .media{flex:1}
+  .decision{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;font-size:13px;display:flex;flex-direction:column}
+  .decision h4{font-size:15px;margin-bottom:8px;color:var(--brand)}
+  .d-label{font-size:12px;font-weight:600;color:var(--ink-3);margin:8px 0 4px}
+  .d-ctx{list-style:none;line-height:1.7;color:var(--ink-2)}
+  .d-ctx b{color:var(--ink);font-weight:600;margin-right:6px}
+  .d-ctx b:after{content:"："}
+  .d-opts{list-style:none;display:flex;flex-direction:column;gap:4px}
+  .d-opts li{display:flex;align-items:center;gap:8px;padding:3px 10px;border:1px solid var(--line);border-radius:8px;color:var(--ink-2)}
+  .d-opts li span{font-weight:600;color:var(--ink-3)}
+  .d-opts li.sel{border-color:rgba(79,70,229,.45);background:rgba(79,70,229,.06);color:var(--ink);font-weight:600}
+  .d-opts li.sel span{color:var(--brand)}
+  .d-opts em{margin-left:auto;font-style:normal;font-size:11px;font-weight:600;color:#fff;background:var(--brand);border-radius:999px;padding:0 8px}
+  .d-why{color:var(--ink)}
+  .d-token{margin-top:auto;padding-top:10px;font-size:12.5px;color:var(--ink-2)}
+  .d-token b{color:var(--brand)}
+  /* GM 入口截图缩小；指令 + 能力边界 左右分栏 */
+  .entry-img.small{max-width:340px;margin:0 auto}
+  .qs .panel.on{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:22px;align-items:start}
+  .lim{background:#fffaf0;border:1px solid #f5e1b8;border-radius:12px;padding:14px 16px}
+  .lim-h{font-size:13px;font-weight:700;color:#b45309;margin-bottom:6px}
+  .lim ul{margin-left:18px;font-size:13px;line-height:1.75;color:var(--ink-2)}
+  .lim li+li{margin-top:4px}
+  @media (max-width:900px){ .qs .panel.on{grid-template-columns:1fr} }
+  .pipe-card.media-card{padding:0;overflow:hidden}
+  .pipe-card.media-card .pipe-body{padding:18px 22px 20px;display:flex;flex-direction:column;flex:1}
+  .pipe-card.media-card .media{flex:none}
+  .pipes-3{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:18px}
+  .shot{aspect-ratio:16/10;background:#f3f4f8;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center;padding:10px;cursor:zoom-in}
+  .shot img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;box-shadow:0 2px 10px rgba(20,24,36,.08)}
+  .lightbox{position:fixed;inset:0;background:rgba(15,18,32,.78);display:none;align-items:center;justify-content:center;z-index:100;cursor:zoom-out;padding:40px}
+  .lightbox.on{display:flex}
+  .lightbox img{max-width:92vw;max-height:88vh;border-radius:8px;background:#fff;image-rendering:auto;min-width:min(60vw,900px)}
+  @media (max-width:980px){ .pipes-3{grid-template-columns:1fr 1fr} }
+  #platform .pipes-3{margin-top:0}
+  .logo-img{width:34px;height:34px;object-fit:contain;flex:0 0 auto}
+  .qs .panel.one.on{grid-template-columns:1fr}
+  .qs .panel .go{display:inline-block}
+  /* 落地管线：统一 2 列网格，媒体区统一 16:9 */
+  #pipeline .pipes{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+  #pipeline .media,#pipeline .shot,#pipeline .shot-sw{aspect-ratio:16/9}
+  #pipeline .shot{padding:12px}
+  #pipeline .shot img{width:100%;height:100%;object-fit:contain;box-shadow:none;border-radius:4px}
+  #pipeline .pipe-card .ph-h b{font-size:16px}
+  .shot-sw{position:relative;border-bottom:1px solid var(--line);background:#f3f4f8}
+  .shot-sw .shot{position:absolute;inset:0;border-bottom:none;padding-top:40px !important;display:none}
+  .shot-sw .shot.on{display:flex}
+  .sw-tabs{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:2;display:flex;gap:4px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px}
+  .sw-tabs button{border:none;background:none;font:inherit;font-size:12px;color:var(--ink-2);padding:3px 12px;border-radius:999px;cursor:pointer}
+  .sw-tabs button.on{background:var(--ink);color:#fff}
+  @media (max-width:860px){ #pipeline .pipes{grid-template-columns:1fr} }
+  /* 落地管线 / 数据平台：所有图片、视频统一为固定 16:9 框，图片在框内等比缩放居中，不再撑高卡片 */
+  #pipeline .media,#pipeline .shot,#pipeline .shot-sw,#platform .shot{aspect-ratio:16/9;min-height:0;height:auto;flex:none}
+  #pipeline .shot,#platform .shot{position:relative;padding:0;overflow:hidden}
+  #pipeline .shot img,#platform .shot img{position:absolute;top:12px;left:12px;width:calc(100% - 24px);height:calc(100% - 24px);max-width:none;max-height:none;object-fit:contain;box-shadow:none;border-radius:4px}
+  #pipeline .shot-sw .shot{position:absolute;inset:0;aspect-ratio:auto;padding:0 !important}
+  #pipeline .shot-sw .shot img{top:44px;height:calc(100% - 56px)}
+  #pipeline .media video{position:absolute;inset:0;width:100%;height:100%}
+  #platform .pipes-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  @media (max-width:980px){ #platform .pipes-3{grid-template-columns:1fr 1fr} }
+  @media (max-width:680px){ #platform .pipes-3{grid-template-columns:1fr} }
+  /* 数据平台：自动做任务 → 阻塞自动分析 → 归类原因 */
+  .flow{display:flex;align-items:stretch;gap:10px;margin:0 0 26px}
+  .flow-step{flex:1;min-width:0;display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 6px 20px rgba(20,24,36,.04)}
+  .flow-step b{display:block;font-size:16px;line-height:1.5;margin-bottom:2px}
+  .flow-step p{font-size:13.5px;color:var(--ink-2);line-height:1.6}
+  .flow-arrow{flex:0 0 auto;align-self:center;color:var(--brand);font-size:18px;font-weight:700;line-height:1}
+  @media (max-width:860px){ .flow{flex-direction:column} .flow-arrow{align-self:center;transform:rotate(90deg)} }
+  /* 截图还没上传时的占位（放上 images/ 下对应文件后自动消失） */
+  #platform .shot .p-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;color:var(--ink-3);background:linear-gradient(135deg,#f3f4ff,#eef8fd);text-align:center;padding:0 12px}
+  #platform .shot .p-ph small{font-size:12px;color:#a4a9b8}
+  .sub-cta{margin:0 0 40px;text-align:center}
+  #platform .sub{margin-bottom:16px}
+  .sub-btn{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:700;letter-spacing:.2px;color:#fff;background:linear-gradient(120deg,var(--brand),var(--brand-2));border-radius:999px;padding:10px 26px;box-shadow:0 6px 18px rgba(79,70,229,.3);transition:.16s}
+  .sub-btn:hover{color:#fff;transform:translateY(-1px);box-shadow:0 10px 24px rgba(79,70,229,.38);filter:brightness(1.04)}
+  @media (max-width:680px){ .sub-btn{font-size:14px;padding:9px 22px} }
+  .mini-fig{margin:10px 0 0;width:240px}
+  .mini-shot{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#f3f4f8;cursor:zoom-in}
+  .mini-shot img{display:block;width:100%;height:auto}
+  .mini-fig figcaption{font-size:12px;color:var(--ink-3);margin-top:4px}
+  .mini-ph{aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;font-size:12.5px;color:var(--ink-3);background:linear-gradient(135deg,#f3f4ff,#eef8fd)}
+  .sub-step{margin-top:12px;padding-left:14px;border-left:2px solid rgba(79,70,229,.18)}
+  .sub-step p:before{content:"· ";color:var(--brand);font-weight:700}
+  .mini-video{width:360px;max-width:100%;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:#0f1220}
+  .mini-video video{display:block;width:100%;height:auto}
+  .dg-list{margin-top:4px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+  .dg-h{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:8px}
+  .dg-tags{display:flex;flex-wrap:wrap;gap:8px}
+  .dg-tags span{font-size:13px;font-weight:600;color:var(--brand);background:rgba(79,70,229,.08);border:1px solid rgba(79,70,229,.16);padding:3px 12px;border-radius:999px}
+  .pipe-card p.pipe-note{flex:none;margin-top:8px;font-size:12.5px;color:#b45309;background:#fffaf0;border:1px solid #f5e1b8;border-radius:8px;padding:5px 10px}
+  @media (max-width:680px){ .pipes-3{grid-template-columns:1fr} }
+  /* 使用入口：人群标签 + Agent Skill 复制/下载 */
+  .sub-h .aud{font-size:12px;font-weight:600;color:var(--ink-2);background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 10px;white-space:nowrap}
+  .skill-bar{display:flex;align-items:center;gap:16px;margin:0 0 22px;padding:14px 18px;border:1px solid rgba(79,70,229,.22);border-radius:14px;background:linear-gradient(120deg,rgba(79,70,229,.06),rgba(14,165,233,.06))}
+  .skill-bar .s-ico{flex:0 0 40px;height:40px;border-radius:12px;background:#fff;border:1px solid rgba(79,70,229,.16);display:flex;align-items:center;justify-content:center;font-size:20px}
+  .skill-bar .s-txt{flex:1;min-width:0}
+  .skill-bar .s-txt b{display:block;font-size:15px;color:var(--brand)}
+  .skill-bar .s-txt p{font-size:13px;color:var(--ink-2);line-height:1.7}
+  .skill-bar .s-txt code{font-family:Consolas,monospace;font-size:12px;background:#fff;border:1px solid var(--line);padding:0 5px;border-radius:4px}
+  .skill-bar .s-act{display:flex;gap:8px;flex:none}
+  .btn.sm{padding:7px 14px;font-size:13px;cursor:pointer;font-family:inherit}
+  @media (max-width:760px){ .skill-bar{flex-direction:column;align-items:flex-start} .sub-h{flex-wrap:wrap} }
+  .es-note{font-size:12.5px;color:var(--ink-3);margin-top:10px}
+  /* 落地管线分组 bar（Runtime / 研效） */
+  .pipe-bar{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:10px 16px;border-radius:12px;background:linear-gradient(120deg,rgba(79,70,229,.10),rgba(14,165,233,.08));border:1px solid rgba(79,70,229,.22)}
+  .pipes + .pipe-bar{margin-top:26px}
+  .pipe-bar .pb-ico{font-size:18px;line-height:1}
+  .pipe-bar b{font-size:16px;color:var(--brand);letter-spacing:.2px}
+  .pipe-bar .pb-sub{font-size:12.5px;font-weight:600;color:var(--ink-2);background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+</style>
+</head>
+<body>
+
+<aside class="toc">
+  <div class="logo"><img class="logo-img" src="images/logo.svg?v=4" alt="">AI玩游戏</div>
+  <div class="toc-nav">
+    <a href="#top">概览</a>
+    <a href="#demo">能力展示</a>
+    <a href="#entry">使用入口</a>
+    <a href="#compare">我们的优势</a>
+    <a href="#pipeline">落地管线参考</a>
+    <a href="#platform">数据平台</a>
+  </div>
+  <button type="button" class="toc-fb">💬 提需求 / 反馈问题</button>
+</aside>
+<div class="topbar"><div class="logo"><img class="logo-img" src="images/logo.svg?v=4" alt="">AI玩游戏</div></div>
+
+<div class="main">
+
+<!-- HERO -->
+<header class="hero" id="top"><div class="wrap">
+  <h1><span class="h1-box"><span><em>AI玩游戏</em><span class="t-sub">：畅玩开放大世界的智能体</span></span><span class="eyebrow">大模型 × 强化学习 驱动</span></span></h1>
+  <p class="lead"><b>从新手关打到毕业神装</b>。支持大世界/副本任务、移动、战斗、解谜、UI 点击等。</p>
+</div>
+<div class="stats-wrap">
+  <!-- 第一行：三张能力大卡，标签列对齐 -->
+  <div class="feat-row">
+    <div class="feat">
+      <div class="feat-h"><span class="f-ico">🎮</span><b>一键内挂任务</b></div>
+      <ul class="kv">
+        <li><i class="kw-l">大世界</i><span>主线<i class="sep">·</i>支线<i class="sep">·</i>传记</span></li>
+        <li><i class="kw-l">副本</i><span>迷踪<i class="sep">·</i>奇境<i class="sep">·</i>灾兽<i class="sep">·</i>大秘境</span></li>
+      </ul>
+    </div>
+    <div class="feat">
+      <div class="feat-h"><span class="f-ico">🧠</span><b>前沿模型能力</b></div>
+      <div class="tri">
+        <div><i class="kw-l">战斗</i><p>操作精准，可达最强玩家水平</p></div>
+        <div><i class="kw-l">移动</i><p>拟人流畅抵达，任意起终点</p></div>
+        <div><i class="kw-l">解谜 / UI 点击</i><p>理解画面与谜题，像玩家一样操作</p></div>
+      </div>
+    </div>
+    <div class="feat">
+      <div class="feat-h"><span class="f-ico">⚡</span><b>效果 · 稳定性 · 成本优势</b></div>
+      <p class="feat-p">具有超越业界顶模的效果和稳定性，AI 自身卡死率目前低于 5%（其中部分为疑难解谜任务）；Token 消耗约为 Skydive、Lumine 2 的 5%，2 张 P800 即可支持并发 30~50 台机器，落地成本显著低。</p>
+    </div>
+  </div>
+  <!-- 第二行：四张优势小卡 -->
+  <div class="adv-row">
+    <div class="adv"><span class="a-ico">📱</span><b>全平台支持</b><p>Win / Editor 已支持，可组队<br>iOS / 安卓 / 鸿蒙 已支持<br>内网、外网均可访问</p></div>
+    <div class="adv"><span class="a-ico">🔄</span><b>版本变化自适应</b><p>任务、技能等随版本迭代变化可自适应，用户无需额外适配</p></div>
+    <div class="adv"><span class="a-ico">🧩</span><b>原子能力开放</b><p>移动<i class="sep">·</i>战斗能力单独开放，供自由接入 Agent Workflow</p></div>
+    <div class="adv"><span class="a-ico">📊</span><b>配套数据平台</b><p>跑测数据自动上传，卡死已接入Agent智能分析，高效自动跑测</p></div>
+  </div>
+</div></header>
+
+<!-- ============ 能力展示 ============ -->
+<section id="demo"><div class="wrap">
+  <h2>能力展示</h2>
+  <p class="sub">以下均为 AI 内挂实录，全程无人工接管，均为 1 倍速无快放。</p>
+  <!-- 视频由 videos/videos.json 驱动：按分类加视频只改 JSON -->
+  <div id="demoList"></div>
+</div></section>
+
+<!-- ============ 使用入口：一键手跑 GM（人工） / 自动化流水线 · Agent Skill 接入（含能力边界） ============ -->
+<section id="entry" class="soft"><div class="wrap">
+  <h2>使用入口</h2>
+  <div class="sub-block" id="gm">
+    <h3 class="sub-h">一键手跑 GM<span class="aud">👤 人工操作 · 推荐</span></h3>
+    <p class="sub-p">GM 面板打开「跑测AIGM指令集合」，点选即可启动。</p>
+    <div class="entry-img small" id="entryImg">
+      <img src="images/gm-entry.png" alt="一键手跑 GM：跑测AIGM指令集合" onload="this.parentNode.classList.add('loaded')" onerror="this.parentNode.innerHTML='&lt;div class=&quot;entry-ph&quot;&gt;&lt;div class=&quot;ico&quot;&gt;🖼️&lt;/div&gt;GM 入口截图待补充&lt;/div&gt;'">
+    </div>
+  </div>
+  <div class="sub-block" id="limits">
+    <h3 class="sub-h">自动化流水线 / Agent Skill 接入<span class="aud">🤖 Python 脚本 · CI 流水线 · 外部 Agent</span></h3>
+    <p class="sub-p">支持脚本、CI 流水线与外部 Agent 接入，按需调度各项能力。</p>
+    <div class="skill-bar">
+      <span class="s-ico">🧩</span>
+      <div class="s-txt"><b>Agent Skill</b><p>提供标准 Agent Skill，可供外部 Agent 直接调用，具体接入说明请联系获取。</p></div>
+    </div>
+    <div class="dg-list">
+      <div class="dg-h">已支持的能力</div>
+      <div class="dg-tags"><span>大世界任务</span><span>副本通关</span><span>移动</span><span>战斗</span><span>数值平衡性测试</span></div>
+    </div>
+    <p class="es-note">具体 GM 指令与接入参数已略去，按需对接即可。</p>
+  </div>
+</div></section>
+
+<!-- ============ 我们的优势 ============ -->
+<section id="compare"><div class="wrap">
+  <h2>我们的优势</h2>
+  <p class="sub">和脚本 / 行为树、端到端大模型（Skydive、Lumine 2）相比，AI玩游戏 在成本、并发和效果上更均衡。</p>
+  <div class="tbl-wrap">
+  <table class="tbl">
+    <thead><tr>
+      <th>对比项</th>
+      <th>脚本 / 行为树</th>
+      <th>端到端大模型方案<small>Skydive：实时视频流输入 · Lumine 2：5 帧/秒读画面，均直接输出键鼠</small></th>
+      <th class="us">AI玩游戏</th>
+    </tr></thead>
+    <tbody>
+      <tr><td>Token 消耗</td><td class="them">零</td><td class="them"><b>极高</b>：Lumine 2 每秒 5 帧 720p 画面，约 <b>5000 token/秒</b>；Skydive 视频流持续计费，Pro 100 美元/月仅约 5 小时/周</td><td class="us"><b>约为 skydive、lumine2 的 5%</b>，Token 消耗显著更低</td></tr>
+      <tr><td>并发能力</td><td class="them">无算力开销</td><td class="them"><b>很低</b>：Lumine 2 单张 RTX 5090 只能边跑游戏边跑 1 路；Skydive 单卡难撑多路</td><td class="us"><b>高</b>：<b>2 张 P800，可支持 30~50 台设备同时跑测无压力</b></td></tr>
+      <tr><td>训练成本</td><td class="them">无需训练，但每个用例都要单独开发</td><td class="them"><b>高</b>：Lumine 2 需 1 万+ 小时示范数据 + 288 小时人工推理标注；Skydive 闭源，依赖 OpenAI 通用模型</td><td class="us"><b>低</b>：仅需<b>少量针对性适配</b>，不需海量人类示范数据</td></tr>
+      <tr><td>效果</td><td class="them">战斗上限低；移动依赖 NavMesh，悬崖等复杂地形需人工铺设</td><td class="them">泛化强、适应新内容，但受时延限制：实时战斗吃力，即时跑酷难胜任</td><td class="us"><b>泛化强、适应新内容</b>；战斗<b>可达最强玩家水平</b>；移动<b>任意起终点</b>，衔接 3C 跑酷</td></tr>
+      <tr><td>稳定性</td><td class="them">确定性强，不会自己走偏</td><td class="them"><b>受模型效果影响很大</b>：Lumine 2 通关均为简单难度，死亡 24 次、魔兽 4 次人工介入、蜘蛛侠 2 卡黑屏 3.9 小时；Gamer 在训练游戏崩铁内跑主线 50 小时，自主运行占比 <b>>95%</b>（约 5% 时间需介入），支线节点准确率 80.0% / 83.6% 但卡住允许脚本接续，零样本小游戏仅 49.7%</td><td class="us"><b>AI 能力不足导致的阻塞截止目前约 5%</b>（1060 次跑测实测），其余多为任务本身阻塞</td></tr>
+      <tr><td>接入成本</td><td class="them">每个用例都要单独开发<br>海量玩法、技能循环难以手写覆盖</td><td class="them">Skydive 目前难以用于项目落地；Lumine 2 效果和稳定性实测还比较弱，且经常需人工针对任务加 prompt 引导</td><td class="us">需少量接入开发，有维护成本；个别特殊玩法需专项适配</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="tbl-note"><b>数据来源</b>：AI玩游戏 为数据平台实测。Skydive / Lumine 2 数字来自公开技术报告，其中截图方案 token 按「5 帧/秒 × 约 1000 视觉 token/帧」估算，为量级参考。</p>
+</div></section>
+
+<!-- ============ 落地管线参考 ============ -->
+<section id="pipeline" class="soft"><div class="wrap">
+  <h2>落地管线参考</h2>
+  <p class="sub">以下管线按 Runtime 与研效分组，可直接使用或参考接入。</p>
+  <div class="pipe-bar"><span class="pb-ico">🎮</span><b>Runtime</b><span class="pb-sub">PVE / PVP 陪玩 Bot</span></div>
+  <div class="pipes">
+    <div class="pipe-card media-card">
+      <div class="pipe-body">
+        <div class="ph-h"><span class="a-ico">🤝</span><b>PVE / PVP 陪玩 Bot</b></div>
+        <p>在 PVE 与 PVP 玩法中作为 Bot 队友陪玩，相关能力持续接入中。</p>
+        <div class="pipe-foot"><div class="tg"><i class="kw-l">Runtime</i><i class="kw-l">陪玩 Bot</i></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="pipe-bar"><span class="pb-ico">🛠️</span><b>研效</b><span class="pb-sub">研发效率提升管线</span></div>
+  <div class="pipes">
+    <div class="pipe-card media-card">
+      <div class="media"><video class="pipe-v" data-src="videos/pipe-pso.mp4" poster="videos/pipe-pso.jpg" muted loop playsinline preload="none"></video></div>
+      <div class="pipe-body">
+        <div class="ph-h"><span class="a-ico">🎨</span><b>PSO 采集</b></div>
+        <p>AI 自动跑图，批量采集 PSO，减少玩家首次进入场景时的卡顿。</p>
+        <div class="pipe-foot"><div class="tg"><i class="kw-l">移动</i><i class="kw-l">性能</i></div></div>
+      </div>
+    </div>
+    <div class="pipe-card media-card">
+      <div class="media"><video class="pipe-v" data-src="videos/pipe-ce.mp4" poster="videos/pipe-ce.jpg" muted loop playsinline preload="none"></video></div>
+      <div class="pipe-body">
+        <div class="ph-h"><span class="a-ico">🛡️</span><b>线下活动展示</b></div>
+        <p>AI 内挂代替玩家长时间跑测，覆盖玩家 CE 展示与现场机器测试。</p>
+        <div class="pipe-foot"><div class="tg"><i class="kw-l">稳定性</i><i class="kw-l">Crash</i></div></div>
+      </div>
+    </div>
+    <div class="pipe-card media-card">
+      <div class="shot-sw">
+        <div class="sw-tabs"><button class="on" data-i="0">每日趋势</button><button data-i="1">战斗指标</button></div>
+        <div class="shot on" data-zoom="images/pipe-dps-daily.png" title="每日自动跑测 trunk 包体数值平衡性"><img src="images/pipe-dps-daily.png" alt="每日自动跑测 trunk 包体数值平衡性"></div>
+        <div class="shot" data-zoom="images/pipe-dps-metrics.png?v=2" title="具体战斗指标，供数值策划分析"><img src="images/pipe-dps-metrics.png?v=2" alt="具体战斗指标"></div>
+      </div>
+      <div class="pipe-body">
+        <div class="ph-h"><span class="a-ico">📊</span><b>数值平衡性测试</b></div>
+        <p>每日自动跑测 trunk 包体，用 AI 打出 DPS 最高数值，输出怪物承伤、输出伤害、战斗时长、DPS 等具体战斗指标，供数值策划分析怪物与角色养成的平衡性。</p>
+        <div class="pipe-foot"><div class="tg"><i class="kw-l">战斗</i><i class="kw-l">数值平衡</i></div><a class="go" href="https://doc.weixin.qq.com/doc/w3_AUkAhgZtAPoCN1LgGVI5ITFeGX5yx?scode=AJEAIQdfAAozD8JeM0AOIAwgZ9AD0" target="_blank">查看文档 →</a></div>
+      </div>
+    </div>
+    <div class="pipe-card media-card">
+      <div class="shot" data-zoom="images/pipe-levelbug.png?v=2"><img src="images/pipe-levelbug.png?v=2" alt="版本自动冒烟"></div>
+      <div class="pipe-body">
+        <div class="ph-h"><span class="a-ico">🐞</span><b>版本自动冒烟</b></div>
+        <p>AI 自动跑主线、支线和副本任务，输出关卡自动化报告：通过率、卡点任务与发现的 bug 一目了然。</p>
+        <div class="pipe-foot"><div class="tg"><i class="kw-l">任务阻塞跑测</i><i class="kw-l">任务自动录屏</i></div></div>
+      </div>
+    </div>
+    <div class="pipe-card media-card">
+      <div class="shot" data-zoom="images/pipe-perf.png?v=2"><img src="images/pipe-perf.png?v=2" alt="性能自动化测试报告"></div>
+      <div class="pipe-body">
+        <div class="ph-h"><span class="a-ico">📈</span><b>性能跑测</b></div>
+        <p>AI 内挂中实时监测性能 perf，异常自动推送告警。</p>
+        <div class="pipe-foot"><div class="tg"><i class="kw-l">性能</i></div></div>
+      </div>
+    </div>
+    <div class="pipe-card media-card">
+      <div class="shot" data-zoom="images/pipe-crash.png?v=2"><img src="images/pipe-crash.png?v=2" alt="Lua 报错和 Crash 自动提单"></div>
+      <div class="pipe-body">
+        <div class="ph-h"><span class="a-ico">🧾</span><b>Lua 报错 / Crash 自动提单</b></div>
+        <p>跑测中捕获的 Lua 报错和 Crash 自动提单，并同步生成性能测试报告。</p>
+        <div class="pipe-foot"><div class="tg"><i class="kw-l">稳定性</i><i class="kw-l">自动提单</i></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="pipe-join">
+    <span class="j-ico">🚀</span>
+    <div class="j-txt"><b>接入你的流水线</b><p>移动、战斗原子能力已单独开放，可接入你的 Agent Workflow 或自动化流程。有新场景、新需求或使用问题，欢迎提需 / 反馈。</p></div>
+    <div class="j-act"><button type="button" class="j-btn">提需求 / 反馈问题 →</button></div>
+  </div>
+</div></section>
+
+<!-- ============ 数据平台 ============ -->
+<section id="platform"><div class="wrap">
+  <h2>数据平台</h2>
+  <p class="sub">AI 自动跑测执行任务，任务阻塞时自动分析并归类原因；每次跑测的调用与耗时明细都可回看。</p>
+  <div class="sub-cta"><a class="sub-btn" href="platform/" target="_blank">进入数据平台 ↗</a></div>
+  <div class="flow">
+    <div class="flow-step"><span class="num">1</span><div><b>自动做任务</b><p>AI 接管跑测，按任务引导自动决策与行动，无需人工介入</p></div></div>
+    <div class="flow-arrow" aria-hidden="true">→</div>
+    <div class="flow-step"><span class="num">2</span><div><b>阻塞自动分析</b><p>同一任务节点长时间没有推进，自动判定为任务卡死</p></div></div>
+    <div class="flow-arrow" aria-hidden="true">→</div>
+    <div class="flow-step"><span class="num">3</span><div><b>归类原因</b><p>区分任务侧阻塞与 AI 本身的问题</p></div></div>
+  </div>
+  <div class="pipes pipes-3">
+    <div class="pipe-card media-card">
+      <div class="shot" data-zoom="images/data-overview.png?v=3"><img src="images/data-overview.png?v=3" alt="整体跑测情况"></div>
+      <div class="pipe-body">
+        <div class="ph-h"><span class="a-ico">📋</span><b>整体跑测情况</b></div>
+        <p>每次跑测的机器、时长、状态与决策次数一屏看完，失败与卡死一眼可见。</p>
+      </div>
+    </div>
+    <div class="pipe-card media-card">
+      <div class="shot" data-zoom="images/data-stuck.png?v=3"><img src="images/data-stuck.png?v=3" alt="重点卡死任务" onerror="this.parentNode.removeAttribute('data-zoom');this.parentNode.innerHTML='&lt;div class=&quot;p-ph&quot;&gt;重点卡死任务截图待补充&lt;small&gt;images/data-stuck.png&lt;/small&gt;&lt;/div&gt;'"></div>
+      <div class="pipe-body">
+        <div class="ph-h"><span class="a-ico">🚧</span><b>重点卡死任务</b></div>
+        <p>自动定位卡住的任务节点与停留时长，按出现频次排序。</p>
+      </div>
+    </div>
+    <div class="pipe-card media-card">
+      <div class="shot" data-zoom="images/data-label.png?v=3"><img src="images/data-label.png?v=3" alt="卡死归因" onerror="this.parentNode.removeAttribute('data-zoom');this.parentNode.innerHTML='&lt;div class=&quot;p-ph&quot;&gt;卡死归因截图待补充&lt;small&gt;images/data-label.png&lt;/small&gt;&lt;/div&gt;'"></div>
+      <div class="pipe-body">
+        <div class="ph-h"><span class="a-ico">🔍</span><b>卡死归因</b></div>
+        <p>每段卡死自动分析并归类原因，业务同学只关心任务本身阻塞即可。</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">AI玩游戏</div></footer>
+
+<!-- 右下角常驻：更新记录（新的更新往 cl-list 顶部加一行 <li>） -->
+<aside class="cl-fab" id="clFab" aria-label="更新记录">
+  <div class="cl-head"><b>更新记录</b></div>
+  <ul class="cl-list">
+    <li><i>12.08</i><span>优化任务卡点，数据平台支持自动分析卡死原因</span></li>
+    <li><i>12.03</i><span>数据平台上线，支持查看任务执行细节</span></li>
+    <li><i>12.01</i><span>支持 iOS / 安卓 / 鸿蒙，支持外网访问</span></li>
+    <li><i>11.26</i><span>Agent Skill 接入支持</span></li>
+  </ul>
+</aside>
+
+</div><!-- /main -->
+
+<script>
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+  // ============ 能力展示（全部平铺，每行 2 个视频） ============
+  // 数据来源：videos/videos.json；本地双击打开 HTML 时读不到 JSON，使用下面的默认数据
+  var DEFAULT_DEMO = {"categories": [{"key": "combat", "name": "战斗", "icon": "⚔️", "desc": "实时追踪目标、连招、闪避，每版本经数值策划验收，可达最强玩家水平。", "videos": [{"file": "combat-1.mp4", "title": "近战共鸣展示，高闪避兼具输出"}, {"file": "combat-2.mp4", "title": "远程共鸣展示，拉扯输出"}]}, {"key": "nav", "name": "寻路", "icon": "🧭", "desc": "任意起终点，衔接 3C 跑酷，拟人流畅抵达。", "videos": [{"file": "nav-1.mp4", "title": "复杂跑酷任务展示"}, {"file": "nav-2.mp4", "title": "待补充"}]}, {"key": "npc", "name": "NPC 交互", "icon": "💬", "desc": "读懂对话上下文和谜题，直接选出正确选项。", "videos": [{"file": "npc-1.mp4", "title": "回答机关人的谜题"}], "decision": {"title": "AI 决策过程", "context": [["机关人", "谜题、解答、信物、交付……"], ["李元芬", "这一关要回答谜题才能通过，仔细听听吧。"], ["机关人", "无心无魄无棱角，利刃毋能伤分毫……"], ["机关人", "万众合一呼怒意，如见银带落九霄……"], ["机关人", "谜底是……"]], "options": ["答案是水。", "答案是火。", "能不能再说一遍。"], "selected": 1, "reasoning": "谜题描述水的特性，故答案为水。"}}, {"key": "ui", "name": "UI 交互", "icon": "🖱️", "desc": "读懂界面，像玩家一样完成点击操作。", "videos": [{"file": "ui-1.mp4", "title": "复杂系统界面操作"}, {"file": "ui-2.mp4", "title": "待补充"}]}, {"key": "puzzle", "name": "解谜", "icon": "🧩", "desc": "理解谜题机制，完成解谜挑战。", "videos": [{"file": "puzzle-1.mp4", "title": "玩家（AI 内挂中）配合队友用果实引诱 boss 撞断绳索"}, {"file": "puzzle-2.mp4", "title": "复杂解谜任务，控制特殊镜头寻找指定 NPC"}]}, {"key": "overview", "name": "综合展示", "icon": "🎬", "desc": "从接任务到战斗、寻路、NPC 交互、解谜，全流程无人工接管。", "wide": true, "videos": [{"file": "overview-1.mp4", "title": "主线任务全程AI接管展示", "poster": "overview-1.jpg"}]}]};
+
+  // 视频按需加载：进入视口（且所在标签页可见）才设置 src 开始下载，离开视口暂停
+  var VIDEO_VER = '2';   // 视频文件替换后改这个版本号，避免浏览器用旧缓存
+  function withVer(u){ return /^https?:\/\//.test(u) || u.indexOf('?') >= 0 ? u : u + '?v=' + VIDEO_VER; }
+  function loadPlay(v){
+    if (!v.getAttribute('src') && v.dataset.src) v.src = withVer(v.dataset.src);
+    v.play().catch(function(){});
+  }
+  var io = 'IntersectionObserver' in window ? new IntersectionObserver(function(es){
+    es.forEach(function(e){ var v = e.target; if (e.isIntersecting) { loadPlay(v); } else { v.pause(); } });
+  }, {threshold: .35}) : null;
+
+  function makeClip(it){
+    var clip = document.createElement('div');
+    clip.className = 'clip';
+    clip.innerHTML = '<div class="media"></div><div class="cap">' + esc(it.title) + (it.desc ? '<small>' + esc(it.desc) + '</small>' : '') + '</div>';
+    var box = clip.querySelector('.media');
+    var src = /^https?:\/\//.test(it.file) ? it.file : 'videos/' + encodeURI(it.file);
+    var v = document.createElement('video');
+    v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none';
+    if (it.poster) v.poster = 'videos/' + encodeURI(it.poster);
+    v.dataset.src = src;
+    if (!io) v.src = withVer(src);
+    v.onerror = function(){ box.innerHTML = '<div class="ph"><div class="play"></div>视频待补充<br><small>videos/' + esc(it.file) + '</small></div>'; };
+    v.onclick = function(){ v.controls = true; v.muted = false; };
+    box.appendChild(v);
+    if (io) io.observe(v); else v.autoplay = true;
+    return clip;
+  }
+
+  // NPC 交互：展示 AI 的决策过程（数据在 videos.json 的 decision 字段）
+  function makeDecision(d){
+    var el = document.createElement('div');
+    el.className = 'decision';
+    var ctx = (d.context || []).map(function(l){ return '<li><b>' + esc(l[0]) + '</b>' + esc(l[1]) + '</li>'; }).join('');
+    var opts = (d.options || []).map(function(o, i){
+      var on = i + 1 === d.selected;
+      return '<li class="' + (on ? 'sel' : '') + '"><span>' + (i + 1) + '</span>' + esc(o) + (on ? '<em>AI 选择</em>' : '') + '</li>';
+    }).join('');
+    el.innerHTML = '<h4>' + esc(d.title) + '</h4>' +
+      '<div class="d-label">对话上下文</div><ul class="d-ctx">' + ctx + '</ul>' +
+      '<div class="d-label">可选项</div><ol class="d-opts">' + opts + '</ol>' +
+      '<div class="d-label">决策依据</div><p class="d-why">' + esc(d.reasoning) + '</p>';
+    return el;
+  }
+
+  // ============ 能力展示（标签页切换） ============
+  function showDemo(id){
+    document.querySelectorAll('#demoList > .tabs .tab').forEach(function(t){ t.classList.toggle('on', t.dataset.t === id); });
+    document.querySelectorAll('#demoList > .panel').forEach(function(p){
+      var on = p.id === id; p.classList.toggle('on', on);
+      // 只播放当前标签页的视频
+      p.querySelectorAll('video').forEach(function(v){ if (!on) v.pause(); });
+    });
+    var panel = document.getElementById(id);
+    if (panel) panel.querySelectorAll('video').forEach(function(v){ var r = v.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) loadPlay(v); });
+  }
+
+  function renderDemo(data){
+    var cats = (data && data.categories) || DEFAULT_DEMO.categories;
+    var root = document.getElementById('demoList');
+    root.innerHTML = '';
+    var bar = document.createElement('div'); bar.className = 'tabs'; root.appendChild(bar);
+    cats.forEach(function(c, i){
+      var id = 'd-' + (c.key || i);
+      var b = document.createElement('button');
+      b.className = 'tab'; b.dataset.t = id;
+      b.textContent = (c.icon ? c.icon + ' ' : '') + c.name;
+      b.onclick = function(){ showDemo(id); };
+      bar.appendChild(b);
+      var p = document.createElement('div');
+      p.className = 'panel'; p.id = id;
+      p.innerHTML = '<div class="demo-head"><h3>' + esc(c.name) + '</h3><p>' + esc(c.desc) + '</p></div><div class="demo-grid' + (c.wide ? ' wide' : '') + '"></div>';
+      var grid = p.querySelector('.demo-grid');
+      (c.videos || []).forEach(function(it){ grid.appendChild(makeClip(it)); });
+      if (c.decision) grid.appendChild(makeDecision(c.decision));
+      root.appendChild(p);
+    });
+    var first = cats.length ? 'd-' + (cats[0].key || 0) : null;
+    var hashId = location.hash.slice(1);
+    showDemo(document.getElementById(hashId) && /^d-/.test(hashId) ? hashId : first);
+    if (location.hash) { var t = document.querySelector(/^#d-/.test(location.hash) ? '#demo' : location.hash); if (t) t.scrollIntoView(); }
+    spy();
+  }
+
+  fetch('videos/videos.json?t=' + Date.now())
+    .then(function(r){ if (!r.ok) throw 0; return r.json(); })
+    .then(renderDemo)
+    .catch(function(){ renderDemo(DEFAULT_DEMO); });
+
+  // ============ 目录高亮（滚动到哪一节，左侧对应项高亮） ============
+  function spy(){
+    var links = [].slice.call(document.querySelectorAll('.toc-nav a')).filter(function(a){ return !a.dataset.t; });
+    var cur = null, y = window.scrollY + 140;
+    links.forEach(function(a){
+      var el = document.querySelector(a.getAttribute('href'));
+      if (el && el.getBoundingClientRect().top + window.scrollY <= y) cur = a;
+    });
+    if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) cur = links[links.length - 1];
+    links.forEach(function(a){ a.classList.toggle('on', a === cur); });
+    // 子项高亮时，父项也保持高亮
+    if (cur && cur.parentNode.classList.contains('toc-sub')) {
+      var parent = cur.parentNode.previousElementSibling;
+      if (parent) parent.classList.add('on');
+    }
+  }
+  window.addEventListener('scroll', spy, {passive:true});
+  window.addEventListener('resize', spy);
+  window.addEventListener('load', spy);
+  window.addEventListener('hashchange', function(){ setTimeout(spy, 50); });
+  setTimeout(spy, 600);
+  spy();
+
+  // ============ GM 指令标签页 + 复制按钮 ============
+  document.querySelectorAll('.qs[data-tabs]').forEach(function(g){
+    var tabs = g.querySelectorAll(':scope > .tabs .tab');
+    tabs.forEach(function(t){
+      t.onclick = function(){
+        tabs.forEach(function(x){ x.classList.remove('on'); });
+        g.querySelectorAll(':scope > .panel').forEach(function(x){ x.classList.remove('on'); });
+        t.classList.add('on'); document.getElementById(t.dataset.t).classList.add('on');
+      };
+    });
+  });
+  function copyText(text, done){
+    var fallback = function(){ var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  }
+  function flash(b, msg){
+    var old = b.dataset.label || (b.dataset.label = b.textContent);
+    b.textContent = msg; setTimeout(function(){ b.textContent = old; }, 1500);
+  }
+  document.querySelectorAll('.cmd').forEach(function(c){
+    var b = document.createElement('button'); b.className = 'copy'; b.textContent = '复制';
+    b.onclick = function(){ copyText(c.childNodes[0].textContent.trim(), function(){ flash(b, '已复制 ✓'); }); };
+    c.appendChild(b);
+  });
+
+  // 落地管线视频：进入视口自动播放，点击打开控件
+  document.querySelectorAll('video.pipe-v').forEach(function(v){
+    v.onerror = function(){ v.parentNode.innerHTML = '<div class="ph"><div class="play"></div>视频待补充</div>'; };
+    v.onclick = function(){ v.controls = true; v.muted = false; };
+    if (io) io.observe(v); else { v.src = withVer(v.dataset.src); v.autoplay = true; }
+  });
+
+  // 落地截图：多图切换
+  document.querySelectorAll('.shot-sw').forEach(function(sw){
+    var btns = sw.querySelectorAll('.sw-tabs button'), shots = sw.querySelectorAll('.shot');
+    btns.forEach(function(b){
+      b.onclick = function(){
+        btns.forEach(function(x){ x.classList.toggle('on', x === b); });
+        shots.forEach(function(s, i){ s.classList.toggle('on', i == b.dataset.i); });
+      };
+    });
+  });
+
+  // 落地截图：点击放大查看
+  (function(){
+    var lb = document.createElement('div'); lb.className = 'lightbox'; lb.innerHTML = '<img alt="">';
+    document.body.appendChild(lb);
+    lb.onclick = function(){ lb.classList.remove('on'); };
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') lb.classList.remove('on'); });
+    document.querySelectorAll('.shot[data-zoom], .mini-shot').forEach(function(el){
+      el.onclick = function(){ if (!el.dataset.zoom) return; lb.querySelector('img').src = el.dataset.zoom; lb.classList.add('on'); };
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+{
+  "categories": [
+    {
+      "key": "combat",
+      "name": "战斗",
+      "icon": "⚔️",
+      "desc": "实时追踪目标、连招、闪避，每版本经数值策划验收，可达最强玩家水平。",
+      "videos": [
+        {
+          "file": "combat-1.mp4",
+          "title": "近战共鸣展示，高闪避兼具输出",
+          "poster": "combat-1.jpg"
+        },
+        {
+          "file": "combat-2.mp4",
+          "title": "远程共鸣展示，拉扯输出",
+          "poster": "combat-2.jpg"
+        }
+      ]
+    },
+    {
+      "key": "nav",
+      "name": "寻路",
+      "icon": "🧭",
+      "desc": "任意起终点，衔接 3C 跑酷，拟人流畅抵达。",
+      "videos": [
+        {
+          "file": "nav-1.mp4",
+          "title": "复杂跑酷任务展示",
+          "poster": "nav-1.jpg"
+        },
+        {
+          "file": "nav-2.mp4",
+          "title": "复杂地形寻路展示（包含下蹲、绕路、潜水等）",
+          "poster": "nav-2.jpg"
+        }
+      ]
+    },
+    {
+      "key": "npc",
+      "name": "NPC 交互",
+      "icon": "💬",
+      "desc": "读懂对话上下文和谜题，直接选出正确选项。",
+      "videos": [
+        {
+          "file": "npc-1.mp4",
+          "title": "回答机关人的谜题",
+          "poster": "npc-1.jpg"
+        }
+      ],
+      "decision": {
+        "title": "AI 决策过程",
+        "context": [
+          [
+            "机关人",
+            "谜题、解答、信物、交付……"
+          ],
+          [
+            "李元芬",
+            "这一关要回答谜题才能通过，仔细听听吧。"
+          ],
+          [
+            "机关人",
+            "无心无魄无棱角，利刃毋能伤分毫……"
+          ],
+          [
+            "机关人",
+            "万众合一呼怒意，如见银带落九霄……"
+          ],
+          [
+            "机关人",
+            "谜底是……"
+          ]
+        ],
+        "options": [
+          "答案是水。",
+          "答案是火。",
+          "能不能再说一遍。"
+        ],
+        "selected": 1,
+        "reasoning": "谜题描述水的特性，故答案为水。"
+      }
+    },
+    {
+      "key": "ui",
+      "name": "UI 交互",
+      "icon": "🖱️",
+      "desc": "读懂界面，像玩家一样完成点击操作。",
+      "videos": [
+        {
+          "file": "ui-1.mp4",
+          "title": "复杂系统界面操作",
+          "poster": "ui-1.jpg"
+        },
+        {
+          "file": "ui-2.mp4",
+          "title": "做药界面操作（做完药后返回 NPC 交互）",
+          "poster": "ui-2.jpg"
+        }
+      ]
+    },
+    {
+      "key": "puzzle",
+      "name": "解谜",
+      "icon": "🧩",
+      "desc": "理解谜题机制，完成解谜挑战。",
+      "videos": [
+        {
+          "file": "puzzle-1.mp4",
+          "title": "玩家（AI 内挂中）配合队友用果实引诱 boss 撞断绳索",
+          "poster": "puzzle-1.jpg"
+        },
+        {
+          "file": "puzzle-2.mp4",
+          "title": "复杂解谜任务，控制特殊镜头寻找指定 NPC",
+          "poster": "puzzle-2.jpg"
+        }
+      ]
+    },
+    {
+      "key": "overview",
+      "name": "综合展示",
+      "icon": "🎬",
+      "desc": "从接任务到战斗、寻路、NPC 交互、解谜，全流程无人工接管。",
+      "wide": true,
+      "videos": [
+        {
+          "file": "overview-1.mp4",
+          "title": "主线任务全程AI接管展示",
+          "poster": "overview-1.jpg"
+        }
+      ]
+    }
+  ]
+}

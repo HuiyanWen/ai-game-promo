@@ -1,0 +1,1224 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI玩游戏 · 数据平台</title>
+<link rel="icon" type="image/svg+xml" href="../images/logo.svg">
+<link rel="alternate icon" type="image/png" href="../images/favicon.png">
+<style>
+/* 配色与宣发页（/）保持一致：brand 靛紫 + brand-2 天蓝 */
+:root{--bg:#f6f7fb;--card:#fff;--line:#e6e8ef;--text:#141824;--ink-2:#4a5266;--muted:#8a91a3;--accent:#4f46e5;--brand-2:#0ea5e9;--ok:#10b981;--warn:#f59e0b;--bad:#dc2626}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+/* 应用外壳：左侧导航 + 右侧内容 */
+.shell{display:grid;grid-template-columns:224px minmax(0,1fr);gap:16px;min-height:100vh;align-items:start;padding:0 18px 0 14px;max-width:1820px;margin:0 auto}
+.side{position:sticky;top:14px;height:auto;max-height:calc(100vh - 28px);overflow-y:auto;margin:14px 0;padding:14px 12px;background:linear-gradient(180deg,#ffffff 0%,#fafbff 100%);border:1px solid rgba(226,232,240,.95);border-radius:16px;box-shadow:0 10px 28px -10px rgba(20,24,36,.07),0 2px 6px rgba(20,24,36,.03);display:flex;flex-direction:column}
+.side .brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--text);padding:4px 6px 13px;margin-bottom:10px;border-bottom:1px solid #eef1f7}
+.side .brand .b-logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,rgba(79,70,229,.09),rgba(14,165,233,.09));border:1px solid rgba(79,70,229,.12);display:inline-flex;align-items:center;justify-content:center;flex:0 0 36px;box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+.side .brand img{width:24px;height:24px;object-fit:contain;display:block}
+.side .brand span{min-width:0}
+.side .brand em{display:block;font-style:normal;font-weight:800;font-size:15px;letter-spacing:-.2px;line-height:1.2;background:linear-gradient(95deg,var(--accent),var(--brand-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.side .brand i{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:11px;font-weight:500;color:var(--muted);line-height:1.3;margin-top:3px}
+.side .brand i::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 2px rgba(16,185,129,.18)}
+#nav{display:flex;flex-direction:column;gap:5px}
+.nav{position:relative;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:11px;border:1px solid transparent;color:var(--ink-2);font-size:13.5px;font-weight:500;text-decoration:none;white-space:nowrap;transition:all .16s cubic-bezier(.4,0,.2,1)}
+.nav .ico{width:28px;height:28px;border-radius:8px;background:#f3f5fa;color:#64748b;display:inline-flex;align-items:center;justify-content:center;flex:0 0 28px;transition:all .16s}
+.nav .ico svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav:hover{background:#f5f7ff;color:var(--accent);border-color:rgba(79,70,229,.12)}
+.nav:hover .ico{background:rgba(79,70,229,.1);color:var(--accent)}
+.nav.on{background:linear-gradient(135deg,rgba(79,70,229,.11),rgba(14,165,233,.06));color:var(--accent);font-weight:600;border-color:rgba(79,70,229,.2);box-shadow:0 4px 12px rgba(79,70,229,.07)}
+.nav.on::before{content:"";position:absolute;left:-1px;top:8px;bottom:8px;width:3.5px;border-radius:0 4px 4px 0;background:linear-gradient(180deg,var(--accent),var(--brand-2))}
+.nav.on .ico{background:linear-gradient(135deg,var(--accent),var(--brand-2));color:#fff;box-shadow:0 3px 8px rgba(79,70,229,.28)}
+.nav b{margin-left:auto;font-size:11.5px;font-weight:600;color:#64748b;background:#eef1f7;border-radius:999px;padding:1px 8px;line-height:1.45;font-variant-numeric:tabular-nums;transition:all .16s}
+.nav.on b{color:var(--accent);background:rgba(79,70,229,.15)}
+.side-foot{margin-top:auto;padding:14px 10px 2px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:7px;font-size:12px;color:var(--muted)}
+.side-foot .demo-tag{display:inline-flex;align-items:center;gap:6px;font-size:11.5px}
+.side-foot .demo-tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--warn)}
+.body{min-width:0;display:flex;flex-direction:column;padding-top:14px}
+.body header{position:sticky;top:14px;z-index:20;height:50px;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px;padding:0 18px;display:flex;gap:14px;align-items:center;box-shadow:0 4px 14px rgba(20,24,36,.035)}
+.notice{display:flex;align-items:center;gap:8px;margin-top:10px;padding:7px 16px;background:#f5f7ff;border:1px solid #e0e7ff;border-radius:11px;color:#4338ca;font-size:12.5px;line-height:1.55}
+.notice .n-ico{flex:0 0 auto}
+.notice .n-txt{min-width:0}
+.body header .sub{color:var(--ink-2);font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.body header .home{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;letter-spacing:.2px;color:#fff;text-decoration:none;padding:6px 16px;border-radius:999px;background:linear-gradient(120deg,var(--accent),var(--brand-2));box-shadow:0 4px 12px rgba(79,70,229,.28);white-space:nowrap;transition:.16s}
+.body header .home:hover{color:#fff;filter:brightness(1.06);box-shadow:0 6px 18px rgba(79,70,229,.36);transform:translateY(-1px)}
+.body header .home .arw{font-size:12px;opacity:.9}
+main{padding:14px 0 40px;max-width:1560px;margin:0 auto;width:100%}
+@media (max-width:860px){
+  .shell{grid-template-columns:minmax(0,1fr);gap:0;padding:0}
+  .side{position:static;height:auto;max-height:none;margin:0;border:none;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;flex-direction:row;align-items:center;gap:8px;overflow-x:auto;padding:8px 12px}
+  .side .brand{padding:0 10px 0 2px;margin:0;border:none}.side .brand i{display:none}
+  #nav{flex-direction:row;gap:6px}
+  .nav{padding:6px 10px}.nav.on::before{display:none}
+  .side-foot{margin:0 0 0 auto;border:none;padding:0;flex-direction:row;gap:12px}
+  .body{padding:10px 12px 0}
+  .body header{position:static;padding:0 14px;height:46px}
+  .notice{padding:7px 14px;font-size:12px}
+  main{padding:12px 0 30px}
+}
+a{color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px;box-shadow:0 4px 14px rgba(20,24,36,.035)}
+.muted{color:var(--muted)}
+.mono,pre,code{font-family:"JetBrains Mono",Consolas,"Courier New",monospace;font-size:12px}
+pre{white-space:pre-wrap;word-break:break-all;margin:0;background:#f8fafc;border:1px solid var(--line);border-radius:6px;padding:8px 10px;max-height:640px;overflow:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--bg);font-weight:600;color:var(--ink-2);position:sticky;top:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+/* 跑测列表：任务章节 / 任务名两列各自折叠，长文本不把表格撑宽 */
+.run-list-wrap{overflow-x:auto}
+.run-list{min-width:0}
+.run-list th{white-space:nowrap}
+.run-list td:nth-child(7){min-width:76px}
+.run-list td:nth-child(8){min-width:210px}
+.run-list td:last-child .btn{padding:5px 10px}
+.list-cell{max-width:260px}
+.cell-preview{display:grid;grid-template-columns:minmax(0,1fr)}
+.cell-preview>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr.click{cursor:pointer}tr.click:hover{background:rgba(79,70,229,.05)}
+tr.click.stuck td{background:#fff6f6}
+tr.click.stuck td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+tr.click.stuck:hover td{background:#feecec}
+.badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;background:rgba(79,70,229,.08);color:#4338ca;white-space:nowrap}
+.b-ok{background:#dcfce7;color:#166534}.b-warn{background:#fef3c7;color:#92400e}.b-bad{background:#fee2e2;color:#991b1b}.b-gray{background:#f3f4f6;color:#4b5563}.b-run{background:#dbeafe;color:#1e40af}.b-hold{background:#e0e7ff;color:#3730a3}
+.dt-move{background:#dbeafe;color:#1e3a8a}.dt-combat{background:#fee2e2;color:#991b1b}.dt-wait{background:#f3f4f6;color:#374151}.dt-interact{background:#ede9fe;color:#5b21b6}
+.mode-agent{background:#ede9fe;color:#5b21b6}.mode-fight{background:#fee2e2;color:#991b1b}.mode-run{background:#dbeafe;color:#1e3a8a}.mode-fuben{background:#fef3c7;color:#92400e}
+/* 卡死归类：未归类（灰）/ 任务阻塞（琥珀）/ 智能体阻塞（红）/ 画面识别阻塞（紫）/ 并非问题（绿） */
+.stuck-unknown{background:#f3f4f6;color:#4b5563}.stuck-none{background:#d1fae5;color:#065f46}
+.stuck-task{background:#fef3c7;color:#92400e}.stuck-task-agent{background:#fee2e2;color:#991b1b}.stuck-vision{background:#ede9fe;color:#5b21b6}
+/* 责任方分组：智能体自身 / 任务侧 / 待分析 */
+.grp-ai{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}
+.grp-task{background:#fef3c7;color:#92400e;border:1px solid #fde68a}
+.grp-unknown{background:#f3f4f6;color:#4b5563;border:1px solid #e5e7eb}
+/* 跑测总览 */
+.ov-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px;align-items:start;margin-bottom:14px}
+.ov-cols .card{margin-bottom:0}
+.stack{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#eef1f7;margin:10px 0 8px}
+.stack i{display:block;height:100%}
+.stack-lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);margin-top:6px}
+.stack-lg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.fail-row{display:grid;grid-template-columns:minmax(0,1fr) 86px 110px;gap:10px;align-items:center;padding:7px 8px;border-bottom:1px solid var(--line);cursor:pointer}
+.fail-row:hover{background:rgba(79,70,229,.05)}
+.fail-row .cnt{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.fail-row .bar{height:8px;border-radius:4px;background:#eef1f7;overflow:hidden}
+.fail-row .bar i{display:block;height:100%;border-radius:4px}
+.fail-row .eg{color:var(--muted);font-size:12px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ov-note{font-size:12px;color:var(--muted);margin-top:8px}
+/* 标注来源：人工标注 = 品牌色实心胶囊（视觉最重）；自动初筛 = 白底描边胶囊（弱化） */
+.src-human,.src-ai{display:inline-flex;align-items:center;gap:5px;padding:2px 9px 2px 7px;border-radius:999px;line-height:1.5}
+.src-human::before,.src-ai::before{content:"";flex:0 0 6px;width:6px;height:6px;border-radius:50%}
+.src-human{background:linear-gradient(135deg,#4f46e5,#6366f1);color:#fff;font-weight:600;letter-spacing:.2px;box-shadow:0 1px 2px rgba(79,70,229,.28)}
+.src-human::before{background:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.26)}
+.src-ai{background:#fff;color:#64748b;border:1px solid #d8dee9;font-weight:500}
+.src-ai::before{background:transparent;border:1.5px solid #94a3b8;box-sizing:border-box}
+/* 自动初筛被人工改判：琥珀描边胶囊 */
+.ai-overridden{display:inline-flex;align-items:center;gap:5px;padding:2px 9px 2px 7px;border-radius:999px;line-height:1.5;background:#fff7ed;color:#b45309;border:1px solid #fdba74;font-weight:600}
+.ai-overridden::before{content:"";flex:0 0 6px;width:6px;height:6px;border-radius:50%;background:#f97316}
+.reason-cell{min-width:200px;width:99%}
+.reason-cell input{width:100%}
+.tbl-scroll{overflow-x:auto}
+#stuckTable{min-width:960px}
+#stuckTable td:nth-child(2){min-width:190px}
+tr.unhandled td{background:#fffbeb}
+tr.pending td{background:#f5f3ff}
+tr.src-row-ai td:first-child{box-shadow:inset 3px 0 0 #d8dee9}
+tr.src-row-human td{background:#eef2ff}
+tr.src-row-human td:first-child{box-shadow:inset 4px 0 0 var(--accent)}
+tr.src-row-overridden td:first-child{box-shadow:inset 4px 0 0 #f97316}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.run-list-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:10px}
+.run-list-toolbar #fQ{width:clamp(130px,15vw,200px);max-width:100%;min-width:0}
+.run-quick-stuck{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;padding:5px 9px;border:1px solid var(--line);border-radius:999px;color:var(--ink-2);cursor:pointer}
+.run-quick-stuck input{margin:0;accent-color:var(--accent);cursor:pointer}
+.run-quick-stuck:has(input:checked){background:#f5f4ff;border-color:#dedcff;color:var(--accent)}
+.run-list-actions,.run-page-size,.run-page-nav{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.run-list-actions{flex:none}
+.run-list-toolbar #fCount{margin-left:auto;font-size:12px;color:var(--ink-2)}
+.run-list-toolbar #refresh{min-width:78px}
+.pager{display:flex;gap:10px 14px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin-top:12px;font-size:12.5px}
+.run-page-nav button:disabled{opacity:.4;cursor:default;border-color:var(--line);color:var(--muted)}
+.run-page-info{color:var(--muted)}
+input[type=text],select{padding:6px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;outline:none}
+input[type=text]:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+button,.btn{padding:5px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;cursor:pointer;font:inherit;color:var(--text);text-decoration:none;display:inline-block;transition:.15s}
+button:hover,.btn:hover{border-color:var(--accent);color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+.head h2{margin:0;font-size:18px}
+.head .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.head .row .back{display:inline-flex;align-items:center;gap:5px;padding:6px 15px;border-radius:999px;background:linear-gradient(120deg,var(--accent),var(--brand-2));color:#fff;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap;box-shadow:0 3px 10px rgba(79,70,229,.28);transition:.16s}
+.head .row .back:hover{color:#fff;filter:brightness(1.06);box-shadow:0 6px 16px rgba(79,70,229,.36);transform:translateY(-1px)}
+.kvs{display:flex;gap:22px;flex-wrap:wrap;margin-top:8px}
+.kvs div span{color:var(--muted);margin-right:4px}
+.tabs{display:inline-flex;gap:4px;padding:4px;background:#eef1f7;border:1px solid var(--line);border-radius:11px;margin-bottom:14px;flex-wrap:wrap}
+.tab{padding:6px 16px;cursor:pointer;border-radius:8px;color:var(--ink-2);font-weight:500;transition:all .15s}
+.tab:hover{color:var(--accent)}
+.tab.on{background:#fff;color:var(--accent);font-weight:600;box-shadow:0 2px 6px rgba(20,24,36,.08)}
+.split{display:grid;grid-template-columns:380px 1fr;gap:14px;align-items:start}
+.list{background:var(--card);border:1px solid var(--line);border-radius:14px;max-height:calc(100vh - 230px);overflow:auto;position:sticky;top:68px}
+.item{padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer}
+.item:hover{background:rgba(79,70,229,.04)}.item.on{background:rgba(79,70,229,.08);border-left:3px solid var(--accent)}
+.item .l1{display:flex;gap:6px;align-items:center}
+.item .l2{color:var(--muted);font-size:12px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.decision{border-left:4px solid var(--accent)}
+.tl-row{display:grid;grid-template-columns:110px 150px 1fr;gap:10px;padding:7px 10px;border-bottom:1px solid var(--line);align-items:start}
+.tl-row.stuck{background:#fef2f2}
+.tl-row.vs{background:#faf5ff}
+.sessions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.sess{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;max-width:420px}
+.sess.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,.15)}
+.frame-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;align-items:start}
+.frame-card{margin-bottom:0}
+.ph{position:relative;aspect-ratio:16/9;border-radius:8px;background:linear-gradient(135deg,#1e293b,#334155 55%,#475569);overflow:hidden;margin-bottom:8px}
+.ph::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 68% 38%,rgba(56,189,248,.35),transparent 46%)}
+.ph-box{position:absolute;left:54%;top:40%;width:18%;height:26%;border:2px solid #38bdf8;border-radius:4px;background:rgba(56,189,248,.12)}
+.ph-bar{position:absolute;left:8%;top:10%;width:36%;height:7%;border-radius:4px;background:rgba(255,255,255,.35)}
+.ph-btn{position:absolute;right:8%;bottom:12%;width:24%;height:14%;border-radius:6px;background:rgba(239,68,68,.8)}
+.ph-tag{position:absolute;left:8%;bottom:12%;font-size:11px;color:rgba(255,255,255,.78);z-index:1}
+.frame-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.kv td:first-child{color:var(--muted);white-space:nowrap;width:1%}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+.nowrap{white-space:nowrap}
+.err{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:6px 10px;border-radius:6px;margin:6px 0}
+/* 模式统计 */
+.stat-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.stat-top h2{margin:0;font-size:19px;letter-spacing:.2px}
+.stat-top .muted{margin-left:auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 17px;box-shadow:0 4px 14px rgba(20,24,36,.035)}
+.kpi .k{font-size:12.5px;color:var(--muted)}
+.kpi .v{font-size:27px;font-weight:700;line-height:1.35;margin-top:2px}
+.kpi .s{font-size:12px;color:var(--ink-2);margin-top:2px}
+.kpi.main{background:linear-gradient(120deg,var(--accent),var(--brand-2));border:none;color:#fff;box-shadow:0 10px 26px rgba(79,70,229,.25)}
+.kpi.main .k,.kpi.main .s{color:rgba(255,255,255,.85)}
+/* 分模式每日趋势：每种模式一组卡，左轴当天次数、右轴当天累计时长 */
+.trends{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:14px;align-items:start}
+.trend{margin-bottom:0}
+.mdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle;flex:0 0 9px}
+.trend svg{display:block;width:100%;height:auto;overflow:visible}
+.trend .tgrid{stroke:var(--line);stroke-width:1}
+.trend .taxis{fill:var(--muted);font-size:10.5px;font-variant-numeric:tabular-nums}
+.trend .thover{fill:transparent}
+.trend .thover:hover{fill:rgba(79,70,229,.06)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.note{font-weight:400;font-size:12px;color:var(--muted);margin-left:4px}
+.trend-head{padding:2px 2px 10px}
+.trend-head b{font-size:16.5px;letter-spacing:.2px}
+.trend-head .mdot{width:11px;height:11px;flex:0 0 11px;margin-right:8px}
+/* 卡死率分析 */
+.rate-hero{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:10px 0 18px}
+.rate-hero .item{display:flex;flex-direction:column;min-width:0;min-height:68px;padding:11px 14px 12px;background:#fafbfe;border:1px solid #eef0f6;border-radius:10px}
+.rate-hero .item.main{background:#fff7f7;border-color:#fde4e4}
+.rate-hero .k{font-size:11.5px;line-height:16px;height:16px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rate-hero .v,.rate-hero .big{display:flex;align-items:flex-end;gap:5px;margin-top:auto;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rate-hero .v{font-size:21px;font-weight:700;color:var(--text)}
+.rate-hero .v em{font-style:normal;font-size:12.5px;font-weight:400;color:var(--muted)}
+.rate-hero .big{font-size:28px;font-weight:700;color:#dc2626}
+.rate-note{font-size:12.5px;line-height:1.7;color:var(--ink-2);background:#fafbfe;border:1px solid #eef0f6;border-radius:10px;padding:9px 14px;margin:-4px 0 12px}
+.rate-note b{color:var(--text)}
+.rbar{display:inline-block;width:64px;height:8px;border-radius:4px;background:#fee2e2;vertical-align:middle;margin-right:7px;overflow:hidden}
+.rbar i{display:block;height:100%;border-radius:4px;background:#dc2626}
+.mcell{min-width:132px;max-width:212px}
+.mc{display:inline-block;font-size:11.5px;line-height:19px;color:var(--ink-2);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:0 7px;margin:0 4px 4px 0;white-space:nowrap}
+.mc.more{color:var(--muted);background:transparent;border-style:dashed}
+.rate-trend-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 6px}
+.rate-trend-head b{font-size:13.5px}
+.rate-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;align-items:start}
+.rate-box-head{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-2);margin:0 0 2px}
+.rate-box-head i{display:inline-block;width:10px;height:10px;border-radius:3px;flex:0 0 10px}
+.rate-chart{margin:2px 0 0}
+.rate-chart svg{display:block;width:100%;height:auto}
+.rate-chart .rgrid{stroke:#eef1f7;stroke-width:1}
+.rate-chart .rline{fill:none;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.rate-chart .rdot{fill:#fff;stroke-width:2}
+.rate-chart .rdot-off{fill:#fff;stroke:#cbd5e1;stroke-width:1.6}
+.rate-chart .rl{fill:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.rate-chart .rv{font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
+.rate-chart .rhit{fill:transparent}
+.rate-chart .rhit:hover{fill:rgba(220,38,38,.05)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,10px);background:rgba(20,24,36,.9);color:#fff;font-size:12.5px;padding:8px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:.2s;z-index:99}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:1100px){.rate-hero{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:900px){.rate-hero{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:minmax(0,1fr)}.list{position:static;max-height:320px}}
+@media (max-width:700px){.trends{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href="#/"><i class="b-logo"><img src="../images/logo.svg" alt="" onerror="this.parentElement.remove()"></i><span><em>AI玩游戏</em><i>数据平台</i></span></a>
+    <nav id="nav"></nav>
+    <div class="side-foot"><span class="demo-tag">演示数据 · 已脱敏</span></div>
+  </aside>
+  <div class="body">
+    <header><span class="sub" id="crumb"></span><a class="home" href="../index.html" target="_blank">返回官网 <span class="arw">↗</span></a></header>
+    <div class="notice" id="notice"><span class="n-ico">◆</span><span class="n-txt">页面数据为本地构造的脱敏示例：统计为近 7 天全量汇总，跑测明细仅展示少量抽样记录，不代表真实跑测数据。</span></div>
+    <main id="app"><div class="empty">加载中…</div></main>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+'use strict';
+const app = document.getElementById('app');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const qs = o => new URLSearchParams(o).toString();
+const fmtTime = (t, tz, ms) => { if (t == null) return '-'; const s = new Date((t + tz) * 1000).toISOString().replace('T', ' '); return ms ? s.slice(0, 23) : s.slice(0, 19); };
+const fmtClock = (t, tz) => t == null ? '-' : new Date((t + tz) * 1000).toISOString().slice(11, 23);
+const fmtDur = s => { if (s == null || !isFinite(s)) return '-'; if (s < 60) return s.toFixed(1) + 's'; const m = Math.floor(s / 60), sec = Math.round(s % 60); if (m < 60) return m + 'm' + String(sec).padStart(2, '0') + 's'; return Math.floor(m / 60) + 'h' + String(m % 60).padStart(2, '0') + 'm'; };
+const fmtBytes = n => { if (n == null) return '-'; const u = ['B', 'KB', 'MB', 'GB']; let i = 0; while (n >= 1024 && i < 3) { n /= 1024; i++; } return (i ? n.toFixed(1) : n) + ' ' + u[i]; };
+const fmtInt = n => (n || 0).toLocaleString('zh-CN');
+const fmtTz = tz => 'UTC' + (tz / 3600 >= 0 ? '+' : '') + tz / 3600;
+const TZ = 8 * 3600;
+const NOW = Math.floor(new Date('2026-12-23T11:30:00+08:00').getTime() / 1000);
+const ts = s => Math.floor(new Date(s).getTime() / 1000);
+const DAYS = ['2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20', '2026-12-21', '2026-12-22', '2026-12-23'];
+
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('on'), 2200);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-demo]');
+  if (b) toast('演示页面已省略该文件，仅展示界面');
+});
+
+// ------------------------------------------------------------ 展示常量与徽章
+const MODE_META = [
+  {mode: 'Agent', label: '智能体', cls: 'mode-agent', color: '#4f46e5'},
+  {mode: 'FightBot', label: '战斗脚本', cls: 'mode-fight', color: '#dc2626'},
+  {mode: 'RunningBot', label: '跑图脚本', cls: 'mode-run', color: '#0ea5e9'},
+  {mode: 'FuBenMove', label: '副本脚本', cls: 'mode-fuben', color: '#f59e0b'},
+];
+const MODE_LABEL = Object.fromEntries(MODE_META.map(m => [m.mode, m.label]));
+const MODE_CLS = Object.fromEntries(MODE_META.map(m => [m.mode, m.cls]));
+const isAgent = r => !!r && r.mode === 'Agent';
+function modeBadge(r) { if (!r || !r.mode) return '<span class="badge b-gray">未知</span>'; return `<span class="badge ${MODE_CLS[r.mode] || 'b-gray'}">${esc(r.mode_label || MODE_LABEL[r.mode] || r.mode)}</span>`; }
+function stateBadge(r) { const l = r.state_label || '未知'; const c = l === '进行中' ? 'b-run' : l === '已停止' ? 'b-ok' : l.startsWith('中断') ? 'b-warn' : 'b-gray'; return `<span class="badge ${c}">${esc(l)}</span>`; }
+
+// 卡死归类：只讲原因；来源区分「人工标注」与「自动初筛」
+const STUCK_CATS = [
+  {code: 'unknown', label: '卡死未归类', short: '未归类', cls: 'stuck-unknown', color: '#9ca3af'},
+  {code: 'task', label: '任务阻塞', short: '任务阻塞', cls: 'stuck-task', color: '#f59e0b'},
+  {code: 'agent', label: '智能体阻塞', short: '智能体', cls: 'stuck-task-agent', color: '#dc2626'},
+  {code: 'vision', label: '画面识别阻塞', short: '画面识别', cls: 'stuck-vision', color: '#7c3aed'},
+  {code: 'none', label: '并非问题', short: '并非问题', cls: 'stuck-none', color: '#10b981'},
+];
+const STUCK_SOURCES = [{code: 'human', label: '人工标注', cls: 'src-human'}, {code: 'ai', label: '自动初筛', cls: 'src-ai'}];
+const sourceOf = s => STUCK_SOURCES.find(x => x.code === (s && s.source)) || null;
+const aiOverrideBadge = s => s && s.ai_overridden
+  ? `<span class="badge ai-overridden" title="自动初筛原判：${esc(s.ai_label_text || s.ai_label || '?')}${s.ai_reason ? '\n初筛原因：' + esc(s.ai_reason) : ''}\n已被人工改成：${esc(s.label_text || s.label || '')}">人工改判 · 原「${esc(s.ai_label_text || s.ai_label || '?')}」</span>`
+  : '';
+const srcCellHtml = s => {
+  const src = sourceOf(s), ov = aiOverrideBadge(s);
+  return (src ? `<span class="badge ${src.cls}" title="${src.code === 'human' ? '人工标注' : '自动初筛'}">${src.label}</span>` : '<span class="muted">—</span>') + (ov ? ' ' + ov : '');
+};
+const stuckCat = code => STUCK_CATS.find(c => c.code === code) || STUCK_CATS[0];
+const stuckCls = code => stuckCat(code).cls;
+const stuckText = code => stuckCat(code).label;
+// 责任方分组：智能体自身 / 任务侧 / 待分析
+const STUCK_GROUPS = [
+  {code: 'ai', label: '智能体自身', hint: '策略侧，需自身修复', cats: ['agent', 'vision'], cls: 'grp-ai'},
+  {code: 'task', label: '任务侧', hint: '任务 / 关卡设计', cats: ['task', 'none'], cls: 'grp-task'},
+  {code: 'unknown', label: '待分析', hint: '还没归因', cats: ['unknown'], cls: 'grp-unknown'},
+];
+const stuckGroup = code => STUCK_GROUPS.find(g => g.cats.includes(code)) || STUCK_GROUPS[2];
+const groupCount = (counts, group) => group.cats.reduce((n, code) => n + ((counts && counts[code]) || 0), 0);
+const groupBadge = (counts, group) => {
+  const n = groupCount(counts, group);
+  if (!n) return '';
+  const detail = group.cats.map(code => `${stuckCat(code).label} ${(counts && counts[code]) || 0}`).join(' / ');
+  return `<span class="badge ${group.cls}" title="${esc(group.label)}（${esc(group.hint)}）：${esc(detail)}">${esc(group.label)} ${n}</span>`;
+};
+const groupBadgeOf = label => { const g = stuckGroup(label); return `<span class="badge ${g.cls}" title="${esc(g.hint)}">${esc(g.label)}</span>`; };
+const STUCK_STATUS = [{code: 0, label: '未处理', cls: 'b-warn'}, {code: 1, label: '已处理', cls: 'b-ok'}, {code: 2, label: '挂起', cls: 'b-hold'}];
+const statusOf = code => STUCK_STATUS.find(x => x.code === Number(code)) || STUCK_STATUS[0];
+function stuckStatus(s) { return (s && s.status != null) ? Number(s.status) : (s && s.handled ? 1 : 0); }
+function recountStuck(d) {
+  const counts = {};
+  STUCK_CATS.forEach(c => { counts[c.code] = 0; });
+  const tally = {0: 0, 1: 0, 2: 0}, src = {human: 0, ai: 0};
+  let overridden = 0;
+  (d.stuck || []).forEach(s => {
+    counts[s.label in counts ? s.label : 'unknown'] += 1;
+    tally[stuckStatus(s)] += 1;
+    if (s.source in src) src[s.source] += 1;
+    if (s.ai_overridden) overridden += 1;
+  });
+  STUCK_CATS.forEach(c => { d['stuck_' + c.code] = counts[c.code]; });
+  d.stuck_handled = tally[1]; d.stuck_pending = tally[2]; d.stuck_unhandled = tally[0];
+  d.stuck_human = src.human; d.stuck_ai = src.ai; d.stuck_overridden = overridden;
+  return counts;
+}
+function stuckBadge(r) {
+  if (!r || !r.stuck_count) return '<span class="muted">无</span>';
+  const cats = STUCK_CATS.filter(c => r['stuck_' + c.code])
+    .map(c => `<span class="badge ${c.cls}" title="${esc(c.label)}">${c.short} ${r['stuck_' + c.code]}</span>`).join(' ');
+  const src = [];
+  if (r.stuck_human) src.push(`<span class="badge src-human" title="人工标注 ${r.stuck_human} 段">人工标注 ${r.stuck_human}</span>`);
+  if (r.stuck_ai) src.push(`<span class="badge src-ai" title="自动初筛 ${r.stuck_ai} 段">自动初筛 ${r.stuck_ai}</span>`);
+  if (r.stuck_overridden) src.push(`<span class="badge ai-overridden" title="自动初筛结论被人工改掉 ${r.stuck_overridden} 段">人工改判 ${r.stuck_overridden}</span>`);
+  const unhandled = r.stuck_unhandled || 0, pending = r.stuck_pending || 0, handled = r.stuck_handled || 0;
+  const chips = [];
+  if (unhandled) chips.push(`<span class="badge b-warn" title="还有 ${unhandled} 段卡死没处理">未处理 ${unhandled}</span>`);
+  if (pending) chips.push(`<span class="badge b-hold" title="${pending} 段卡死先挂起">挂起 ${pending}</span>`);
+  if (!unhandled && !pending) chips.push('<span class="badge b-ok" title="卡死段都已处理">已处理</span>');
+  else if (handled) chips.push(`<span class="badge b-ok" title="已处理 ${handled} 段">已处理 ${handled}</span>`);
+  return `${cats} ${src.join(' ')} ${chips.join(' ')}<span class="muted"> 最长 ${fmtDur(r.stuck_seconds)}</span>`;
+}
+function syncStuckBadges(anchor, label, source) {
+  if (!anchor) return;
+  document.querySelectorAll('.stuck-badge').forEach(el => {
+    if (el.getAttribute('data-anchor') !== anchor) return;
+    el.className = 'badge stuck-badge ' + stuckCls(label);
+    const who = source ? '（' + (source === 'ai' ? '自动初筛' : '人工标注') + '）' : '';
+    el.title = '归类：' + stuckText(label) + who + (el.dataset.dwell ? '，同一目标已停留 ' + el.dataset.dwell : '');
+    el.textContent = el.dataset.style === 'detail' ? '卡死 · ' + stuckCat(label).short : '卡死';
+  });
+}
+const runBase = r => (r && r.machine_base) || r.machine;
+
+// ------------------------------------------------------------ 本地构造的脱敏数据
+const STUCK_BY_RUN = {
+  '20261222-101500': [{
+    anchor: '20261222-101500#1', section_id: '1-3', task: '主线任务 · 恢复供电', targets: '1-3 Pos=(132.1, 64.0) R 4',
+    start: ts('2026-12-22T11:42:18+08:00'), end: ts('2026-12-22T11:47:44+08:00'), dwell: 326,
+    label: 'task', label_text: '任务阻塞', status: 1, status_text: '已处理', handled: true,
+    source: 'ai', source_text: '自动初筛',
+    reason: '目标点刷出延迟，智能体原地等待引导刷新，非策略问题',
+    ai_label: 'task', ai_label_text: '任务阻塞', ai_reason: '目标点未刷出，疑似任务侧阻塞', ai_overridden: false,
+  }],
+  '20261221-110000': [{
+    anchor: '20261221-110000#1', section_id: '2-3', task: '主线任务 · 穿越封锁区', targets: '2-3 Pos=(88.4, 21.7)',
+    start: ts('2026-12-21T11:18:02+08:00'), end: ts('2026-12-21T11:21:36+08:00'), dwell: 214,
+    label: 'task', label_text: '任务阻塞', status: 2, status_text: '挂起', handled: false,
+    source: 'human', source_text: '人工标注',
+    reason: '目标点被场景物件阻挡，疑似关卡问题，已反馈任务侧',
+    ai_label: 'agent', ai_label_text: '智能体阻塞', ai_reason: '多次寻路仍未到达目标点', ai_overridden: true,
+  }],
+};
+
+const RAW_RUNS = [
+  {machine_base: 'PC-03', machine: 'PC-03_20261223084500', run_id: '20261223-084500', mode: 'Agent', state: 'running', state_label: '进行中',
+    startISO: '2026-12-23T08:45:00+08:00', duration: 2160, bytes: 12845012, tags: ['Agent', '大世界'],
+    sections: ['1-1', '1-2'], tasks: ['主线任务 · 追踪目标', '支线任务 · 收集素材']},
+  {machine_base: 'PC-01', machine: 'PC-01_20261222101500', run_id: '20261222-101500', mode: 'Agent', state: 'stopped', state_label: '已停止',
+    startISO: '2026-12-22T10:15:00+08:00', duration: 8040, bytes: 48392011, tags: ['Agent', '大世界'],
+    sections: ['1-2', '1-3'], tasks: ['主线任务 · 追踪目标', '主线任务 · 恢复供电']},
+  {machine_base: 'PC-02', machine: 'PC-02_20261222093000', run_id: '20261222-093000', mode: 'Agent', state: 'stopped', state_label: '已停止',
+    startISO: '2026-12-22T09:30:00+08:00', duration: 6120, bytes: 36728104, tags: ['Agent', '大世界'],
+    sections: ['2-1'], tasks: ['副本任务 · 通关挑战']},
+  {machine_base: 'PC-06', machine: 'PC-06_20261221110000', run_id: '20261221-110000', mode: 'Agent', state: 'aborted', state_label: '中断（上传端失联）',
+    startISO: '2026-12-21T11:00:00+08:00', duration: 1620, bytes: 9201130, tags: ['Agent', '大世界'],
+    sections: ['2-3'], tasks: ['主线任务 · 穿越封锁区']},
+  {machine_base: 'PC-04', machine: 'PC-04_20261220094500', run_id: '20261220-094500', mode: 'Agent', state: 'stopped', state_label: '已停止',
+    startISO: '2026-12-20T09:45:00+08:00', duration: 4920, bytes: 28901224, tags: ['Agent', '大世界'],
+    sections: ['3-1'], tasks: ['支线任务 · 收集素材']},
+  {machine_base: 'PC-08', machine: 'PC-08_20261219112500', run_id: '20261219-112500', mode: 'FuBenMove', state: 'stopped', state_label: '已停止',
+    startISO: '2026-12-19T11:25:00+08:00', duration: 2520, bytes: 6110204, tags: ['FuBenMove', '副本'], sections: [], tasks: []},
+  {machine_base: 'PC-05', machine: 'PC-05_20261218142000', run_id: '20261218-142000', mode: 'RunningBot', state: 'stopped', state_label: '已停止',
+    startISO: '2026-12-18T14:20:00+08:00', duration: 11100, bytes: 20341220, tags: ['RunningBot', '跑图'], sections: [], tasks: []},
+  {machine_base: 'PC-07', machine: 'PC-07_20261217161000', run_id: '20261217-161000', mode: 'FightBot', state: 'stopped', state_label: '已停止',
+    startISO: '2026-12-17T16:10:00+08:00', duration: 4200, bytes: 8020411, tags: ['FightBot', '战斗'], sections: [], tasks: []},
+];
+
+function finalizeRun(r) {
+  const start = ts(r.startISO);
+  const stuck = (STUCK_BY_RUN[r.run_id] || []).map(s => ({...s}));
+  const out = Object.assign({
+    start, tz: TZ, duration: r.duration,
+    started_at: fmtTime(start, TZ),
+    ended_at: fmtTime(start + r.duration, TZ),
+    machine_platform: 'windows', kind: r.mode === 'Agent' ? 'agent' : 'script',
+    mode_label: MODE_LABEL[r.mode] || r.mode,
+  }, r, {stuck});
+  out.stuck_count = stuck.length;
+  out.stuck_seconds = stuck.reduce((n, s) => Math.max(n, s.dwell || 0), 0);
+  out.stuck_unhandled = stuck.filter(s => stuckStatus(s) === 0).length;
+  out.stuck_pending = stuck.filter(s => stuckStatus(s) === 2).length;
+  out.stuck_handled = stuck.filter(s => stuckStatus(s) === 1).length;
+  out.stuck_human = stuck.filter(s => s.source === 'human').length;
+  out.stuck_ai = stuck.filter(s => s.source === 'ai').length;
+  out.stuck_overridden = stuck.filter(s => s.ai_overridden).length;
+  STUCK_CATS.forEach(c => { out['stuck_' + c.code] = stuck.filter(s => (s.label || 'unknown') === c.code).length; });
+  return out;
+}
+const RUNS = RAW_RUNS.map(finalizeRun);
+
+// 近 7 天全量统计（本地构造的脱敏示例；下方「跑测明细」只展示其中 8 条样本记录）
+const DAILY_RUNS = [72, 81, 76, 88, 79, 92, 74];
+const DAILY_STUCK = [
+  {stuck: 6, ai: 3, segments: 8}, {stuck: 6, ai: 3, segments: 8}, {stuck: 6, ai: 3, segments: 8},
+  {stuck: 7, ai: 4, segments: 9}, {stuck: 7, ai: 3, segments: 9}, {stuck: 7, ai: 4, segments: 9},
+  {stuck: 6, ai: 3, segments: 7},
+];
+const MODE_DAILY = [['Agent', 0.61, 4200], ['RunningBot', 0.19, 5400], ['FightBot', 0.12, 3000], ['FuBenMove', 0.08, 2400]];
+function pct1(a, b) { return b ? Math.round(a / b * 1000) / 10 : 0; }
+
+function buildStats() {
+  const modes = MODE_META.map(m => ({mode: m.mode, label: m.label, runs: 0, seconds: 0}));
+  const modeMap = new Map(modes.map(m => [m.mode, m]));
+  const days = DAYS.map((day, i) => {
+    const total = DAILY_RUNS[i], per = {};
+    let assigned = 0;
+    MODE_DAILY.forEach(([mode, share, avg], k) => {
+      const n = k === MODE_DAILY.length - 1 ? Math.max(0, total - assigned) : Math.round(total * share);
+      assigned += n;
+      const sec = Math.round(n * avg * (0.9 + ((i * 5 + k * 3) % 5) * 0.05));
+      per[mode] = {runs: n, seconds: sec};
+      const m = modeMap.get(mode);
+      if (m) { m.runs += n; m.seconds += sec; }
+    });
+    return {day, runs: total, seconds: Object.values(per).reduce((n, x) => n + x.seconds, 0), modes: per};
+  });
+  modes.forEach(m => { m.users = 0; m.avg_seconds = m.runs ? Math.round(m.seconds / m.runs) : 0; });
+  const seconds = days.reduce((n, d) => n + d.seconds, 0);
+  const runs = DAILY_RUNS.reduce((a, b) => a + b, 0);
+  const counts = {};
+  modes.forEach(m => { counts[m.mode] = m.runs; });
+  return {now: NOW, counts, count_runs: runs,
+    totals: {runs, seconds, users: 9, machines: 18}, modes, days};
+}
+
+function buildStuckStats() {
+  // 卡死率曲线为本地构造的随机示例：总卡死率在 8% 附近波动，智能体自身卡死率在 4% 附近波动，
+  // 任务流程卡死率 = 总卡死率 - 智能体自身卡死率。
+  const daily = DAYS.map((day, i) => {
+    const runs = DAILY_RUNS[i], s = DAILY_STUCK[i];
+    const percent = pct1(s.stuck, runs);
+    const ai_percent = pct1(s.ai, runs);
+    return {day, runs, stuck: s.stuck, segments: s.segments, ai: s.ai, task: s.stuck - s.ai,
+      percent, ai_percent, task_percent: Math.round((percent - ai_percent) * 10) / 10};
+  });
+  const sum = fn => daily.reduce((n, d) => n + fn(d), 0);
+  const runs = sum(d => d.runs), stuck = sum(d => d.stuck);
+  const segments = sum(d => d.segments);
+  const chapters = [
+    {section: '1-3', task: '主线任务 · 恢复供电', machines: ['PC-01', 'PC-04', 'PC-07'], segments: 16, runs: 12, seconds: 3420, avg_seconds: 285, last: ts('2026-12-22T11:47:44+08:00')},
+    {section: '2-3', task: '主线任务 · 穿越封锁区', machines: ['PC-06', 'PC-02'], segments: 15, runs: 12, seconds: 2980, avg_seconds: 248, last: ts('2026-12-21T11:21:36+08:00')},
+    {section: '2-1', task: '副本任务 · 通关挑战', machines: ['PC-02', 'PC-05'], segments: 14, runs: 11, seconds: 2610, avg_seconds: 237, last: ts('2026-12-20T15:32:10+08:00')},
+    {section: '3-1', task: '支线任务 · 收集素材', machines: ['PC-04', 'PC-08'], segments: 13, runs: 10, seconds: 2410, avg_seconds: 241, last: ts('2026-12-19T16:08:25+08:00')},
+  ];
+  const handled = 41, pending = 6;
+  return {
+    segments,
+    seconds: chapters.reduce((n, c) => n + c.seconds, 0),
+    runs: stuck,
+    handled, pending, unhandled: Math.max(0, segments - handled - pending),
+    human: 38, ai: 20, overridden: 7,
+    rate: {runs, stuck, percent: pct1(stuck, runs)},
+    daily, chapters,
+  };
+}
+const STATS = buildStats();
+const STUCK_STATS = buildStuckStats();
+
+// ------------------------------------------------------------ 详情数据（本地构造）
+const DECISION_KIND = {move: '移动', combat: '战斗', interact: '交互', ui: '界面', wait: '等待'};
+const OUTCOMES = [['ok', '成功', '#10b981'], ['cancelled', '被取消', '#94a3b8'], ['timeout', '请求超时', '#f59e0b'], ['noresp', '无响应', '#dc2626']];
+const outcomeText = code => (OUTCOMES.find(x => x[0] === code) || [code, code])[1];
+const outcomeColor = code => (OUTCOMES.find(x => x[0] === code) || [code, code, '#94a3b8'])[2];
+const TL_CLS = {move: 'dt-move', combat: 'dt-combat', interact: 'dt-interact', ui: 'dt-interact', wait: 'dt-wait'};
+
+const DECISIONS_BY_RUN = {
+  '20261222-101500': [
+    {offset: 45, kind: 'move', input: '任务：主线任务 · 追踪目标；当前章节 1-2；位置 (120.4, 58.2)', action: '沿主路前往引导目标点 (132.1, 64.0)', ms: 356, outcome: 'ok'},
+    {offset: 310, kind: 'interact', input: '与目标 NPC 对话中，选项：继续 / 离开', action: '选择对话选项「继续」', ms: 412, outcome: 'ok'},
+    {offset: 900, kind: 'combat', input: '检测到 3 个敌方目标，最近距离 12m', action: '切换目标并释放范围技能', ms: 388, outcome: 'ok'},
+    {offset: 1810, kind: 'ui', input: '任务面板已打开，存在可完成条目', action: '点击「领取奖励」', ms: 275, outcome: 'cancelled'},
+    {offset: 4220, kind: 'move', input: '任务：主线任务 · 恢复供电；当前章节 1-3；位置 (128.4, 62.7)', action: '前往配电室目标点 (132.1, 64.0)', ms: 301, outcome: 'ok'},
+    {offset: 6890, kind: 'interact', input: '任务完成，出现传送提示', action: '确认传送并推进剧情', ms: 342, outcome: 'ok'},
+  ],
+  '20261221-110000': [
+    {offset: 40, kind: 'move', input: '任务：主线任务 · 穿越封锁区；当前章节 2-3；位置 (86.2, 20.4)', action: '前往封锁区入口 (88.4, 21.7)', ms: 334, outcome: 'ok'},
+    {offset: 100, kind: 'move', input: '引导目标被场景物件遮挡，重新规划路径', action: '尝试沿右侧通道绕行', ms: 402, outcome: 'ok'},
+    {offset: 190, kind: 'move', input: '绕行路径不可达，目标点无法靠近', action: '返回入口并再次尝试', ms: 368, outcome: 'ok'},
+    {offset: 1360, kind: 'wait', input: '连续 3 次寻路失败，等待场景状态变化', action: '原地等待并请求新一轮画面识别', ms: 1500, outcome: 'timeout'},
+  ],
+};
+const FRAMES_BY_RUN = {
+  '20261222-101500': [
+    {offset: 72, scene: '大世界 · 任务追踪界面', read: '目标点位于前方 36m，沿主路可达', action: '点击「追踪」按钮', ms: 378, result: 'ok', note: '执行成功'},
+    {offset: 930, scene: '战斗场景 · 技能栏', read: '敌方目标 3 个，平均血量 62%', action: '释放范围技能并切换目标', ms: 452, result: 'ok', note: '执行成功'},
+    {offset: 1820, scene: '任务面板', read: '存在 1 条可领取奖励', action: '点击「领取奖励」', ms: 286, result: 'warn', note: '首次点击未命中，重试后成功'},
+    {offset: 4230, scene: '副本入口 · 交互提示', read: '出现「进入副本」交互按钮', action: '点击「进入」', ms: 331, result: 'ok', note: '执行成功'},
+  ],
+  '20261221-110000': [
+    {offset: 100, scene: '大世界 · 封闭区域', read: '前方道路被封闭，目标点位于墙后', action: '尝试绕行', ms: 505, result: 'warn', note: '路径不通，绕行失败'},
+    {offset: 216, scene: '大世界 · 封闭区域', read: '未找到可通行路径，建议重新规划', action: '原地等待并重新规划', ms: 612, result: 'ok', note: '执行成功'},
+  ],
+};
+
+function makeDecisions(r) {
+  const task = r.tasks[0] || '主线任务', sec = r.sections[0] || '-1';
+  const specs = DECISIONS_BY_RUN[r.run_id] || [
+    {offset: 45, kind: 'move', input: `任务：${task}；当前章节 ${sec}；位置 (120.4, 58.2)`, action: '沿主路前往引导目标点', ms: 356, outcome: 'ok'},
+    {offset: 280, kind: 'interact', input: `接近目标交互点，任务：${task}`, action: '点击场景交互按钮', ms: 402, outcome: 'ok'},
+    {offset: 760, kind: 'combat', input: '检测到敌方目标，最近距离 10m', action: '切换目标并释放技能', ms: 388, outcome: 'ok'},
+    {offset: 1460, kind: 'ui', input: '任务面板已打开，存在可交互条目', action: '点击「领取奖励」', ms: 275, outcome: 'ok'},
+  ];
+  return specs.map((s, i) => ({seq: i + 1, t: r.start + s.offset, kind: s.kind, input: s.input, action: s.action, ms: s.ms, outcome: s.outcome}));
+}
+function makeFrames(r) {
+  const task = r.tasks[0] || '主线任务';
+  const specs = FRAMES_BY_RUN[r.run_id] || [
+    {offset: 80, scene: '大世界 · 任务追踪界面', read: `识别到当前任务「${task}」，引导目标位于前方`, action: '点击「追踪」并前往目标点', ms: 362, result: 'ok', note: '执行成功'},
+    {offset: 1500, scene: '场景 · 目标交互点', read: '目标交互点已进入可操作范围', action: '点击交互按钮', ms: 318, result: 'ok', note: '执行成功'},
+    {offset: 3200, scene: '任务面板', read: '任务进度已更新，存在可领取奖励', action: '点击「领取奖励」', ms: 294, result: 'ok', note: '执行成功'},
+  ];
+  return specs.map((f, i) => ({seq: i + 1, t: r.start + f.offset, scene: f.scene, read: f.read, action: f.action, ms: f.ms, result: f.result, note: f.note}));
+}
+function buildTimeline(r, decisions, frames, stuck) {
+  const rows = [];
+  if (decisions[0]) rows.push({t: decisions[0].t, kind: 'move', label: '移动', text: `开始执行任务，前往「${r.tasks[0] || '引导目标'}」目标点`});
+  if (frames[0]) rows.push({t: frames[0].t, kind: 'frame', label: '画面识别', text: frames[0].read});
+  decisions.slice(1, 3).forEach(x => rows.push({t: x.t, kind: x.kind, label: DECISION_KIND[x.kind] || x.kind, text: x.action}));
+  stuck.forEach(s => rows.push({t: s.start, kind: 'stuck', label: '卡死', text: `${fmtDur(s.dwell)} · ${(s.task || '').split('\n')[0]}（${stuckText(s.label)}）`, stuck: s}));
+  const endNote = r.state_label === '进行中' ? '跑测进行中，持续上传数据' : r.state_label.startsWith('中断') ? '上传端失联，跑测中断' : '跑测结束，数据已归档';
+  rows.push({t: r.start + r.duration, kind: 'end', label: '结束', text: endNote});
+  return rows.sort((a, b) => a.t - b.t);
+}
+function buildStates(r) {
+  const base = [
+    {offset: 15, from: '空闲', to: '任务追踪', note: '收到任务引导，开始寻路'},
+    {offset: 290, from: '任务追踪', to: '交互', note: '接近目标点，进入交互范围'},
+    {offset: 860, from: '交互', to: '战斗', note: '触发敌方目标，切入战斗流程'},
+    {offset: 1700, from: '战斗', to: '任务追踪', note: '战斗结束，继续主线引导'},
+  ];
+  return base.map(s => ({t: r.start + s.offset, from: s.from, to: s.to, note: s.note}));
+}
+
+const detailCache = new Map();
+function buildDetail(r) {
+  if (detailCache.has(r.run_id)) return detailCache.get(r.run_id);
+  const stuck = (STUCK_BY_RUN[r.run_id] || []).map(s => ({...s}));
+  let d;
+  if (isAgent(r)) {
+    const decisions = makeDecisions(r);
+    const frames = makeFrames(r);
+    d = Object.assign({}, r, {stuck, decisions, frames, frame_sessions: frames.length ? 1 : 0,
+      timeline: buildTimeline(r, decisions, frames, stuck), states: buildStates(r)});
+    d.stuck_count = stuck.length;
+    if (stuck.length) recountStuck(d);
+  } else {
+    d = Object.assign({}, r, {stuck: [], decisions: [], frames: [], timeline: [], states: []});
+  }
+  detailCache.set(r.run_id, d);
+  return d;
+}
+
+// ------------------------------------------------------------ 本地接口模拟
+function queryRuns(p) {
+  let list = RUNS.slice();
+  if (p.mode) list = list.filter(r => r.mode === p.mode);
+  if (p.machine) list = list.filter(r => runBase(r) === p.machine);
+  if (p.q) { const q = p.q.toLowerCase(); list = list.filter(r => runBase(r).toLowerCase().includes(q)); }
+  if (p.state) list = list.filter(r => r.state_label === p.state);
+  if (p.stuck === '1') list = list.filter(r => r.stuck_count);
+  else if (p.stuck) list = list.filter(r => r['stuck_' + p.stuck]);
+  list.sort((a, b) => b.start - a.start);
+  const offset = Math.max(0, +p.offset || 0), limit = Math.max(1, +p.limit || 20);
+  const counts = {};
+  RUNS.forEach(r => { counts[r.mode] = (counts[r.mode] || 0) + 1; });
+  const machines = [...new Set(RUNS.map(runBase))].sort();
+  return {now: NOW, runs: list.slice(offset, offset + limit), total: list.length, all_total: RUNS.length,
+    counts, machines, indexed_at: NOW};
+}
+
+function api(path, params) {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      try {
+        if (path === 'api/runs') return resolve(queryRuns(params || {}));
+        if (path === 'api/stats') return resolve(STATS);
+        if (path === 'api/stuck-stats') return resolve(STUCK_STATS);
+        if (path === 'api/run') {
+          const r = RUNS.find(x => x.machine === params.machine && x.run_id === params.run);
+          if (!r) return reject(new Error('未找到该跑测记录'));
+          return resolve(buildDetail(r));
+        }
+        return reject(new Error('未知接口：' + path));
+      } catch (e) { reject(e); }
+    }, 60);
+  });
+}
+
+// ------------------------------------------------------------ 路由与导航
+let cur = null, viewToken = 0, listBack = '#/';
+const NAV = {active: 'list'};
+const NAV_ICONS = {
+  stats: '<svg viewBox="0 0 24 24"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>',
+  list: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10"/><path d="M7 13h10"/><path d="M7 17h6"/></svg>',
+};
+function renderNav(active) {
+  if (active != null) NAV.active = active;
+  const isStats = NAV.active === 'stats';
+  document.getElementById('nav').innerHTML =
+    `<a class="nav${isStats ? ' on' : ''}" href="#/stats"><span class="ico">${NAV_ICONS.stats}</span><span>模式统计</span></a>` +
+    `<a class="nav${!isStats ? ' on' : ''}" href="#/"><span class="ico">${NAV_ICONS.list}</span><span>跑测明细</span><b>${RUNS.length}</b></a>`;
+}
+function setCrumb(t) { document.getElementById('crumb').textContent = t || ''; }
+function parseHash() {
+  const h = location.hash.slice(1) || '/'; const i = h.indexOf('?');
+  const path = i < 0 ? h : h.slice(0, i), query = i < 0 ? '' : h.slice(i + 1);
+  return {parts: path.split('/').filter(Boolean).map(decodeURIComponent), params: new URLSearchParams(query)};
+}
+function route() {
+  if (!location.hash) { location.replace('#/stats'); return; }
+  const {parts, params} = parseHash();
+  if (parts[0] === 'stats') return showStats();
+  if (parts[0] === 'run' && parts.length >= 3) return showRun(parts[1], parts[2], parts[3] || 'overview', params);
+  return showList(params);
+}
+window.addEventListener('hashchange', route);
+
+// ------------------------------------------------------------ 跑测明细列表
+function readRunFilters(params) {
+  const filters = {};
+  ['mode', 'machine', 'q', 'state', 'stuck'].forEach(k => { const v = (params.get(k) || '').trim(); if (v) filters[k] = v; });
+  return filters;
+}
+function taskCell(items) {
+  if (!items || !items.length) return '<span class="muted">—</span>';
+  return `<div class="list-cell"><div class="cell-preview">${items.slice(0, 2).map(v => `<span title="${esc(v)}">${esc(v)}</span>`).join('')}</div></div>`;
+}
+async function showList(params) {
+  const token = ++viewToken;
+  cur = null; setCrumb('跑测列表'); document.title = '跑测明细 · AI玩游戏数据平台';
+  renderNav('list');
+  const init = readRunFilters(params);
+  let filters = Object.assign({}, init);
+  let pageSize = 20;
+  const modeCounts = {};
+  RUNS.forEach(r => { modeCounts[r.mode] = (modeCounts[r.mode] || 0) + 1; });
+  app.innerHTML = `<div class="card">
+    <div class="run-list-toolbar">
+      <select id="fMode" aria-label="按模式筛选"><option value="">全部模式</option>${MODE_META.map(m => `<option value="${m.mode}">${esc(m.label)}（${modeCounts[m.mode] || 0}）</option>`).join('')}</select>
+      <input type="text" id="fQ" aria-label="机器名模糊搜索" placeholder="搜索机器名（模糊）" value="${esc(filters.q || '')}">
+      <label class="run-quick-stuck"><input type="checkbox" id="fStuck"${filters.stuck === '1' ? ' checked' : ''}>只看卡死</label>
+      <div class="run-list-actions"><button type="button" id="refresh">刷新</button></div>
+      <span id="fCount" role="status"></span>
+    </div>
+    <div class="run-list-wrap"><table class="run-list"><thead><tr><th>机器</th><th>模式</th><th>开始（跑测设备本地）</th><th>时长</th><th>状态</th><th>卡死</th><th>任务章节</th><th>任务名</th><th></th></tr></thead><tbody id="rows"><tr><td colspan="9" class="empty">加载中…</td></tr></tbody></table></div>
+    <div class="pager">
+      <label class="run-page-size">每页条数 <select id="pSize"><option value="20" selected>20 条</option><option value="10">10 条</option><option value="50">50 条</option><option value="100">100 条</option></select></label>
+      <div class="run-page-nav"><button type="button" id="pPrev" disabled>← 上一页</button><button type="button" id="pNext" disabled>下一页 →</button></div>
+      <span class="run-page-info" id="pInfo">第 1 / 1 页</span>
+    </div>
+  </div>`;
+  const card = app.firstElementChild, rows = card.querySelector('#rows'), note = card.querySelector('#fCount');
+  const modeSel = card.querySelector('#fMode'), qInput = card.querySelector('#fQ'), stuckBox = card.querySelector('#fStuck');
+  modeSel.value = filters.mode || '';
+  let seq = 0;
+  const listHash = () => {
+    const p = new URLSearchParams();
+    if (filters.mode) p.set('mode', filters.mode);
+    if (filters.q) p.set('q', filters.q);
+    if (filters.stuck === '1') p.set('stuck', '1');
+    const s = p.toString();
+    return '#/' + (s ? '?' + s : '');
+  };
+  const load = async () => {
+    const mine = ++seq;
+    const nextHash = listHash();
+    if (location.hash !== nextHash) history.replaceState(null, '', nextHash);
+    listBack = nextHash;
+    note.textContent = '加载中…';
+    rows.innerHTML = '<tr><td colspan="9" class="empty">加载中…</td></tr>';
+    let data;
+    try { data = await api('api/runs', {offset: 0, limit: pageSize, ...filters}); }
+    catch (e) {
+      if (token === viewToken && mine === seq) rows.innerHTML = `<tr><td colspan="9" class="err">${esc(e.message)}</td></tr>`;
+      return;
+    }
+    if (token !== viewToken || mine !== seq) return;
+    const runs = data.runs || [], total = data.total || 0;
+    rows.innerHTML = runs.map(r => {
+      const href = `#/run/${encodeURIComponent(r.machine)}/${encodeURIComponent(r.run_id)}`;
+      const agent = isAgent(r), dash = '<span class="muted">—</span>';
+      const secCell = agent ? taskCell(r.sections) : dash;
+      const nameCell = agent ? taskCell(r.tasks) : dash;
+      return `<tr class="click${r.stuck_count ? ' stuck' : ''}" data-href="${href}">
+        <td class="nowrap">${esc(runBase(r))}</td><td>${modeBadge(r)}</td><td class="nowrap">${fmtTime(r.start, r.tz)}</td>
+        <td class="nowrap">${fmtDur(r.duration)}</td><td>${stateBadge(r)}</td><td>${agent ? stuckBadge(r) : dash}</td>
+        <td>${secCell}</td><td>${nameCell}</td>
+        <td class="nowrap"><a class="btn" href="${href}" onclick="event.stopPropagation()">查看详情</a></td></tr>`;
+    }).join('') || '<tr><td colspan="9" class="empty">暂无跑测数据</td></tr>';
+    const stamp = new Date().toLocaleTimeString('zh-CN', {hour12: false});
+    note.textContent = (total ? `第 1–${runs.length} 条 / 共 ${total} 条` : '共 0 条') + ` · 更新于 ${stamp}`;
+    card.querySelector('#pInfo').textContent = '第 1 / 1 页';
+  };
+  rows.addEventListener('click', e => {
+    if (e.target.closest('a')) return;
+    const tr = e.target.closest('tr[data-href]');
+    if (tr) location.hash = tr.dataset.href;
+  });
+  modeSel.onchange = () => { filters.mode = modeSel.value; load(); };
+  stuckBox.onchange = () => { if (stuckBox.checked) filters.stuck = '1'; else delete filters.stuck; load(); };
+  let searchTimer;
+  const applyText = () => { const v = qInput.value.trim(); if (v) filters.q = v; else delete filters.q; load(); };
+  qInput.oninput = e => { if (e.isComposing) return; clearTimeout(searchTimer); searchTimer = setTimeout(applyText, 300); };
+  qInput.oncompositionend = () => { clearTimeout(searchTimer); searchTimer = setTimeout(applyText, 300); };
+  qInput.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); clearTimeout(searchTimer); applyText(); } };
+  card.querySelector('#pSize').onchange = e => { pageSize = Number(e.target.value); load(); };
+  card.querySelector('#refresh').onclick = async () => {
+    const btn = card.querySelector('#refresh');
+    btn.disabled = true; btn.textContent = '刷新中…';
+    await load();
+    btn.disabled = false; btn.textContent = '刷新';
+    toast('演示数据已重新载入');
+  };
+  load();
+}
+
+// ------------------------------------------------------------ 模式统计
+let statRange = '7';
+function scopeText() { return statRange === '0' ? '全部时间' : `近 ${statRange} 天`; }
+async function showStats() {
+  const token = ++viewToken;
+  cur = null; setCrumb('模式统计'); document.title = '模式统计 · AI玩游戏数据平台';
+  renderNav('stats');
+  const ranges = [['7', '近 7 天'], ['30', '近 30 天'], ['0', '全部']];
+  app.innerHTML = `<div class="stat-top"><h2>模式统计</h2>
+      <select id="sRange">${ranges.map(([v, t]) => `<option value="${v}"${v === statRange ? ' selected' : ''}>${t}</option>`).join('')}</select>
+      <button id="sRefresh">刷新</button><span class="muted" id="sNote">加载中…</span></div>
+    <div id="statBody"><div class="empty">加载中…</div></div>
+    <div class="card" id="stuckCard"><div class="empty">卡死率分析加载中…</div></div>`;
+  document.getElementById('sRange').onchange = e => { statRange = e.target.value; loadStats(); };
+  document.getElementById('sRefresh').onclick = () => loadStats(true);
+  loadStats();
+  async function loadStats(force) {
+    const box = document.getElementById('statBody');
+    if (!box) return;
+    let d, s;
+    try {
+      d = await api('api/stats', {from: statRange});
+      s = await api('api/stuck-stats', {days: statRange});
+    } catch (e) {
+      if (token !== viewToken) return;
+      box.innerHTML = `<div class="err">加载失败：${esc(e.message)}</div>`;
+      return;
+    }
+    if (token !== viewToken || !document.getElementById('statBody')) return;
+    renderStats(d);
+    renderStuckStats(s);
+    if (force) toast('演示数据已重新载入');
+  }
+}
+const TREND_GROUPS = [
+  {key: 'Agent', label: '智能体', note: '', modes: ['Agent'], color: '#4f46e5'},
+  {key: 'RunningBot', label: '跑图脚本', note: '含副本脚本', modes: ['RunningBot', 'FuBenMove'], color: '#0ea5e9'},
+  {key: 'FightBot', label: '战斗脚本', note: '', modes: ['FightBot'], color: '#dc2626'},
+];
+function statGroups(modes) {
+  return TREND_GROUPS.map(g => {
+    const rows = modes.filter(m => g.modes.includes(m.mode));
+    return Object.assign({}, g, {rows,
+      runs: rows.reduce((n, row) => n + (row.runs || 0), 0),
+      seconds: rows.reduce((n, row) => n + (row.seconds || 0), 0)});
+  });
+}
+function renderStats(d) {
+  const box = document.getElementById('statBody'); if (!box) return;
+  const days = d.days || [], modes = d.modes || [], totals = d.totals || {runs: 0, seconds: 0};
+  const secs = totals.seconds || 0, runs = totals.runs || 0;
+  const groups = statGroups(modes);
+  const active = groups.filter(g => g.runs > 0);
+  const dayVal = (day, g, field) => g.modes.reduce((n, m) => n + ((((day.modes || {})[m] || {})[field]) || 0), 0);
+  const kpis = [
+    ['main', '跑测总时长', fmtDur(secs), runs ? `平均每次 ${fmtDur(secs / runs)}` : '该范围内没有跑测'],
+    ['', '跑测次数', fmtInt(runs), `涉及 ${active.length} 类模式`],
+    ['', '统计天数', fmtInt(days.length), days.length ? `自 ${days[0].day}` : '无数据'],
+  ];
+  const trends = groups.map(g => {
+    const perSec = days.map(day => dayVal(day, g, 'seconds'));
+    const perCnt = days.map(day => dayVal(day, g, 'runs'));
+    const total = perSec.reduce((a, b) => a + b, 0), count = perCnt.reduce((a, b) => a + b, 0);
+    const head = `<div class="toolbar trend-head"><b><i class="mdot" style="background:${g.color}"></i>${esc(g.label)}${g.note ? `<span class="note">（${esc(g.note)}）</span>` : ''}</b>
+        <span class="muted">${fmtInt(count)} 次 · ${fmtDur(total)}${count ? ' · 平均每次 ' + fmtDur(total / count) : ''}</span></div>`;
+    if (!count) return `<div class="card trend">${head}<div class="empty" style="padding:14px 0">该时间范围内没有该类跑测</div></div>`;
+    return `<div class="card trend">${head}
+      ${barChart(days, perSec, perCnt, g.color)}
+      <div class="legend" style="margin-top:0"><span><i style="background:${COUNT_COLOR}"></i>每日次数（左轴）</span><span><i style="background:${g.color}"></i>每日时长（右轴）</span></div></div>`;
+  }).join('');
+  box.innerHTML = `<div class="kpis">${kpis.map(([c, k, v, s]) => `<div class="kpi ${c}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('')}</div>
+    <div class="card"><div class="toolbar trend-head"><b>分模式每日趋势</b>${days.length ? `<span class="muted">${days[0].day} ~ ${days[days.length - 1].day}</span>` : ''}</div>
+      ${days.length ? `<div class="trends">${trends}</div>` : '<div class="empty">该时间范围内没有跑测</div>'}</div>`;
+  document.getElementById('sNote').textContent = '数据更新于 ' + new Date(d.now * 1000).toLocaleString('zh-CN', {hour12: false});
+}
+// 统计柱状图：每天两根柱子，左柱 = 当天次数（左轴），右柱 = 当天时长（右轴）
+const COUNT_COLOR = '#334155';
+const TIME_STEPS = [30, 60, 120, 300, 600, 1200, 1800, 3600, 7200, 14400, 21600, 43200, 86400, 172800];
+function niceTimeCeil(v) {
+  for (let i = 0; i < TIME_STEPS.length; i += 1) if (v <= TIME_STEPS[i]) return TIME_STEPS[i];
+  return Math.ceil(v / 86400) * 86400;
+}
+function axisText(v, unit) {
+  if (unit !== 'time') return fmtInt(Math.round(v));
+  const round = n => Math.round(n * 10) / 10;
+  if (v >= 3600) return (v / 3600).toFixed(v >= 36000 ? 0 : 1).replace(/\.0$/, '') + 'h';
+  const num = round(v >= 60 ? v / 60 : v);
+  return (Number.isInteger(num) ? num : num.toFixed(1)) + (v >= 60 ? 'm' : 's');
+}
+function barChart(days, secs, cnts, color) {
+  const W = 560, H = 220, PL = 44, PR = 52, PT = 12, PB = 26;
+  const iw = W - PL - PR, ih = H - PT - PB, n = days.length;
+  const maxS = niceTimeCeil(Math.max(0, ...secs));
+  let maxC = Math.max(2, Math.ceil(Math.max(0, ...cnts)));
+  if (maxC % 2) maxC += 1;
+  const base = PT + ih;
+  const yC = v => base - (v / maxC) * ih, yS = v => base - (v / maxS) * ih;
+  const slot = iw / Math.max(1, n);
+  const barW = Math.max(1.4, Math.min(15, slot * 0.34));
+  const grid = [0, 0.5, 1].map(k => {
+    const y = base - ih * k;
+    return `<line class="tgrid" x1="${PL}" x2="${PL + iw}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>
+      <text class="taxis" x="${PL - 7}" y="${(y + 3.5).toFixed(1)}" text-anchor="end">${axisText(maxC * k, 'count')}</text>
+      <text class="taxis" x="${PL + iw + 7}" y="${(y + 3.5).toFixed(1)}" text-anchor="start">${axisText(maxS * k, 'time')}</text>`;
+  }).join('');
+  const bars = days.map((day, i) => {
+    const cx = PL + slot * (i + 0.5);
+    const hc = Math.max(0, base - yC(cnts[i])), hs = Math.max(0, base - yS(secs[i]));
+    return `<rect x="${(cx - barW - 0.8).toFixed(1)}" y="${(base - hc).toFixed(1)}" width="${barW.toFixed(1)}" height="${hc.toFixed(1)}" fill="${COUNT_COLOR}" rx="1.5"/>
+      <rect x="${(cx + 0.8).toFixed(1)}" y="${(base - hs).toFixed(1)}" width="${barW.toFixed(1)}" height="${hs.toFixed(1)}" fill="${color}" rx="1.5"/>`;
+  }).join('');
+  const hover = days.map((day, i) => `<rect class="thover" x="${(PL + slot * i).toFixed(1)}" y="${PT}" width="${slot.toFixed(1)}" height="${ih}"><title>${esc(day.day)} · ${fmtInt(cnts[i])} 次 · ${fmtDur(secs[i])}</title></rect>`).join('');
+  const every = Math.max(1, Math.ceil(n / 7));
+  const xlab = days.map((day, i) => (i % every === 0 || i === n - 1)
+    ? `<text class="taxis" x="${(PL + slot * (i + 0.5)).toFixed(1)}" y="${H - 6}" text-anchor="middle">${esc(day.day.slice(5))}</text>` : '').join('');
+  return `<svg viewBox="0 0 ${W} ${H}" aria-label="每日趋势">${grid}${bars}${hover}${xlab}</svg>`;
+}
+// 卡死率分析
+const RATE_CHARTS = [
+  {key: 'percent', count: 'stuck', label: '总卡死率', color: '#dc2626'},
+  {key: 'ai_percent', count: 'ai', label: '智能体自身卡死率', color: '#7c3aed'},
+  {key: 'task_percent', count: 'task', label: '任务流程卡死率', color: '#f59e0b'},
+];
+function rateChart(daily, spec) {
+  const W = 340, H = 190, PL = 38, PR = 16, PT = 24, PB = 26;
+  const iw = W - PL - PR, ih = H - PT - PB, base = PT + ih, n = daily.length;
+  const step = 10;  // 三张卡死率折线图纵轴统一 0%~10%
+  const X = i => n === 1 ? PL + iw / 2 : PL + iw * i / (n - 1);
+  const Y = v => base - ih * Math.min(v, step) / step;
+  const grid = [0, 0.5, 1].map(k => {
+    const y = base - ih * k, tick = step * k;
+    return `<line class="rgrid" x1="${PL}" x2="${PL + iw}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/><text class="rl" x="${PL - 7}" y="${(y + 3.5).toFixed(1)}" text-anchor="end">${Number.isInteger(tick) ? tick : tick.toFixed(1)}%</text>`;
+  }).join('');
+  const pts = daily.map((d, i) => ({x: X(i), y: Y(d.runs ? (d[spec.key] || 0) : 0), d, i, on: !!d.runs}));
+  const on = pts.filter(p => p.on);
+  const line = on.map((p, k) => `${k ? 'L' : 'M'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const dots = pts.map(p => p.on
+    ? `<circle class="rdot" style="stroke:${spec.color}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.4"/>`
+    : `<circle class="rdot-off" cx="${p.x.toFixed(1)}" cy="${base.toFixed(1)}" r="2.4"/>`).join('');
+  const vals = on.map((p, k) => { const anchor = on.length > 1 && k === 0 ? 'start' : on.length > 1 && k === on.length - 1 ? 'end' : 'middle';
+    return `<text class="rv" style="fill:${spec.color}" x="${p.x.toFixed(1)}" y="${(p.y - 9).toFixed(1)}" text-anchor="${anchor}">${(p.d[spec.key] || 0).toFixed(1)}%</text>`; }).join('');
+  const xlab = daily.map((d, i) => `<text class="rl" x="${X(i).toFixed(1)}" y="${H - 8}" text-anchor="middle"${d.runs ? '' : ' opacity=".55"'}>${esc(d.day.slice(5))}</text>`).join('');
+  const slot = n > 1 ? iw / (n - 1) : iw;
+  const hit = daily.map((d, i) => {
+    const tip = d.runs
+      ? [`${d.day} · 当天 ${d.runs} 个跑测 · 卡死 ${d.segments || 0} 段`].concat(RATE_CHARTS.map(s => `${s.label} ${d[s.key] || 0}%（${d[s.count] || 0}/${d.runs} 个跑测）`)).join('\n')
+      : `${d.day} · 当天没有跑测`;
+    return `<rect class="rhit" x="${Math.max(PL, X(i) - slot / 2).toFixed(1)}" y="${PT}" width="${slot.toFixed(1)}" height="${ih}"><title>${esc(tip)}</title></rect>`;
+  }).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" aria-label="${esc(spec.label)}趋势">${grid}${line ? `<path class="rline" style="stroke:${spec.color}" d="${line}"/>` : ''}${dots}${vals}${xlab}${hit}</svg>`;
+}
+const fmtWhen = t => t ? new Date(t * 1000).toLocaleString('zh-CN', {month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false}) : '-';
+function renderStuckStats(d) {
+  const box = document.getElementById('stuckCard'); if (!box) return;
+  const rate = d.rate || {runs: 0, stuck: 0, percent: 0};
+  const segments = d.segments || 0;
+  const scope = scopeText();
+  const head = `<div class="toolbar"><b>卡死率分析</b><span class="muted">卡死率 = 出现卡死的跑测 / 总跑测（${esc(scope)}）</span></div>
+    <div class="rate-note"><b>出现卡死的跑测</b>：跑测里出现过至少一段任务卡死；任务卡死 = 同一任务章节上任务文本不变、累计停留 ≥ 3 分钟。</div>`;
+  const hero = `<div class="rate-hero">
+      <div class="item main"><div class="k">总卡死率</div><div class="big">${rate.percent}%</div></div>
+      <div class="item"><div class="k">出现卡死的跑测</div><div class="v">${fmtInt(rate.stuck)}<em>/ ${fmtInt(rate.runs)}</em></div></div>
+      <div class="item"><div class="k">卡死段数</div><div class="v">${fmtInt(segments)}<em>段</em></div></div>
+      <div class="item"><div class="k">已处理 / 挂起 / 未处理</div><div class="v">${fmtInt(d.handled || 0)}<em>/ ${fmtInt(d.pending || 0)} / ${fmtInt(d.unhandled || 0)}</em></div></div>
+      <div class="item"><div class="k">自动初筛被人工改判</div><div class="v">${fmtInt(d.overridden || 0)}<em>段</em></div></div>
+    </div>`;
+  const daily = d.daily || [];
+  const trendHead = `<div class="rate-trend-head"><b>卡死率趋势</b><span class="muted">${esc(scope)}${daily.length ? ` · ${daily.length} 天` : ''}</span></div>`;
+  const trend = daily.some(x => x.runs)
+    ? `${trendHead}
+      <div class="rate-charts">${RATE_CHARTS.map(s => `<div class="rate-box">
+        <div class="rate-box-head"><i style="background:${s.color}"></i><b>${esc(s.label)}</b></div>
+        <div class="rate-chart">${rateChart(daily, s)}</div></div>`).join('')}</div>`
+    : `${trendHead}<div class="empty" style="padding:18px 0">${esc(scope)}没有跑测数据</div>`;
+  const chapters = d.chapters || [];
+  const max = Math.max(1, ...chapters.map(c => c.segments));
+  const rows = chapters.map((c, i) => {
+    const task = (c.task || '').split('\n')[0];
+    const machines = c.machines || [];
+    const shown = machines.slice(0, 3), rest = machines.length - shown.length;
+    const machineCell = shown.length
+      ? shown.map(m => `<span class="mc">${esc(m)}</span>`).join('') + (rest > 0 ? `<span class="mc more" title="${esc(machines.join(' / '))}">+${rest}</span>` : '')
+      : '<span class="muted">-</span>';
+    const section = c.section || '-1';
+    return `<tr><td class="num">${i + 1}</td><td class="mono">${esc(section)}</td>
+      <td>${task ? `<span title="${esc(c.task)}">${esc(task.length > 44 ? task.slice(0, 44) + '…' : task)}</span>` : '<span class="muted">-</span>'}</td>
+      <td class="mcell">${machineCell}</td>
+      <td class="num"><span class="rbar"><i style="width:${Math.max(8, Math.round(c.segments * 100 / max))}%"></i></span><b>${fmtInt(c.segments)}</b></td>
+      <td class="num">${fmtInt(c.runs)}</td><td class="num">${fmtDur(c.seconds)}</td>
+      <td class="num">${fmtDur(c.avg_seconds)}</td><td class="num nowrap">${fmtWhen(c.last)}</td></tr>`;
+  }).join('');
+  const rank = chapters.length
+    ? `<table style="margin-top:6px"><thead><tr><th class="num">#</th><th>任务章节</th><th>任务</th><th>机器</th><th class="num">卡死段数</th><th class="num">跑测</th><th class="num">总时长</th><th class="num">平均</th><th class="num">最近</th></tr></thead><tbody>${rows}</tbody></table>`
+    : '<div class="empty">最近 7 天没有卡死任务</div>';
+  box.innerHTML = head + hero + trend + `<div class="toolbar" style="margin-top:18px"><b>最近 7 天卡死任务排名</b></div>` + rank;
+}
+
+// ------------------------------------------------------------ 跑测详情
+async function showRun(machine, run, tab, params) {
+  stopTimer();
+  const token = ++viewToken;
+  app.innerHTML = '<div class="empty">加载中…</div>';
+  let d;
+  try { d = await api('api/run', {machine, run}); }
+  catch (e) { if (token === viewToken) app.innerHTML = `<div class="err">加载失败：${esc(e.message)}</div><a href="#/">返回列表</a>`; return; }
+  if (token !== viewToken) return;
+  const tabs = ['overview', 'timeline', 'decisions', 'frames', 'states'];
+  cur = {machine, run, d, tab: isAgent(d) && tabs.includes(tab) ? tab : 'overview', decSel: 0};
+  renderRun();
+}
+let detailTimer = null;
+function stopTimer() { if (detailTimer) { clearTimeout(detailTimer); detailTimer = null; } }
+function renderRun() {
+  const d = cur.d, tz = d.tz, agent = isAgent(d);
+  renderNav('list');
+  setCrumb(`${runBase(d)} / ${d.run_id}`);
+  document.title = `${d.run_id} · AI玩游戏数据平台`;
+  const logName = `run_${d.run_id}.log`;
+  const logHtml = `<b>运行日志</b> ${esc(logName)} · ${fmtBytes(d.bytes)} <span class="muted">（到当前日志末尾）</span>
+      <button type="button" class="btn" data-demo="日志">浏览器查看</button>
+      <button type="button" class="btn" data-demo="日志">下载片段</button>
+      <button type="button" class="btn" data-demo="日志">下载整份日志</button>`;
+  const backHref = listBack || '#/';
+  app.innerHTML = `<div class="card head">
+      <div class="row"><a class="back" href="${esc(backHref)}" title="返回跑测列表">← 返回上一页</a><h2 class="mono">${esc(d.run_id)}</h2>${stateBadge(d)}<span style="flex:1"></span>
+        <button type="button" id="reload" title="重新载入本次跑测">刷新</button>
+        <button type="button" class="btn" data-demo="打包下载">打包下载</button></div>
+      <div class="kvs">
+        <div><span>机器</span><span title="上传端机器名：${esc(d.machine)}">${esc(runBase(d))}</span></div>
+        <div><span>平台</span><span class="badge b-gray">${esc(d.machine_platform || '—')}</span></div>
+        <div><span>模式</span>${modeBadge(d)}</div>
+        <div><span>开始</span>${fmtTime(d.start, tz, true)}</div>
+        <div><span>结束</span>${fmtTime(d.start + d.duration, tz)}</div>
+        <div><span>时长</span>${fmtDur(d.duration)}</div>
+        ${agent ? `<div><span>卡死</span><span id="stuckHead">${stuckBadge(d)}</span></div>
+        <div><span>模型决策</span><b>${d.decisions.length}</b> <span class="muted">次</span></div>
+        <div><span>画面识别</span><b>${d.frames.length}</b> <span class="muted">帧</span></div>`
+        : `<div class="muted">仅统计本次跑测时长</div>`}
+        <div><span>时间</span>跑测设备本地 ${fmtTz(tz)}</div>
+      </div>
+      <div style="margin-top:10px">${logHtml}</div></div>
+    ${agent ? `<div class="tabs">
+      <div class="tab" data-tab="overview">跑测总览</div>
+      <div class="tab" data-tab="timeline">时间线</div>
+      <div class="tab" data-tab="decisions">模型决策（${d.decisions.length}）</div>
+      <div class="tab" data-tab="frames">画面识别（${d.frames.length ? 1 : 0} / ${d.frames.length} 帧）</div>
+      <div class="tab" data-tab="states">流程流转</div></div>` : ''}
+    <div id="tabBody"></div>`;
+  document.getElementById('reload').onclick = () => {
+    const btn = document.getElementById('reload');
+    btn.disabled = true; btn.textContent = '刷新中…';
+    setTimeout(() => {
+      if (!document.body.contains(btn)) return;
+      btn.disabled = false; btn.textContent = '已刷新 ' + new Date().toLocaleTimeString('zh-CN', {hour12: false});
+      toast('演示数据已重新载入');
+    }, 400);
+  };
+  app.querySelectorAll('.tab').forEach(t => t.onclick = () => setTab(t.dataset.tab));
+  if (agent) setTab(cur.tab);
+  else document.getElementById('tabBody').innerHTML = `<div class="card"><div class="muted">本次是 <b>${esc(d.mode_label || d.mode || '未知')}</b> 跑测，没有模型决策与画面识别明细，只记录本次跑测的开始、结束与总时长。</div></div>`;
+}
+function setTab(name) {
+  cur.tab = name;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === name));
+  history.replaceState(null, '', `#/run/${encodeURIComponent(cur.machine)}/${encodeURIComponent(cur.run)}/${name}`);
+  const el = document.getElementById('tabBody');
+  if (name === 'overview') renderOverview(el);
+  else if (name === 'timeline') renderTimeline(el);
+  else if (name === 'decisions') renderDecisions(el);
+  else if (name === 'frames') renderFrames(el);
+  else renderStates(el);
+}
+function recountCounts(d) {
+  const counts = {};
+  STUCK_CATS.forEach(c => { counts[c.code] = 0; });
+  (d.stuck || []).forEach(s => { counts[s.label in counts ? s.label : 'unknown'] += 1; });
+  return counts;
+}
+function stuckGroupsHtml(d) {
+  const counts = recountCounts(d);
+  return STUCK_GROUPS.map(g => groupBadge(counts, g)).filter(Boolean).join(' ');
+}
+function guideTargetHtml(t) {
+  return t ? `<div class="mono">${esc(t)}</div>` : '<span class="muted">-</span>';
+}
+function stuckHtml(d, tz) {
+  const list = d.stuck || [];
+  const head = `<div class="toolbar"><b>卡死分析</b><span style="flex:1"></span><span id="ovStuckGroups">${stuckGroupsHtml(d)}</span></div>`;
+  if (!list.length) return `<div class="card">${head}<div class="empty">本次跑测没有卡死段</div></div>`;
+  const opts = s => STUCK_CATS.map(c => `<option value="${c.code}"${s.label === c.code ? ' selected' : ''}>${esc(c.label)}</option>`).join('');
+  const doneOpts = s => STUCK_STATUS.map(x => `<option value="${x.code}"${stuckStatus(s) === x.code ? ' selected' : ''}>${x.label}</option>`).join('');
+  const rowCls = s => [stuckStatus(s) === 0 ? 'unhandled' : stuckStatus(s) === 2 ? 'pending' : '',
+    s.source === 'human' ? 'src-row-human' : s.source === 'ai' ? 'src-row-ai' : '',
+    s.ai_overridden ? 'src-row-overridden' : ''].join(' ').trim();
+  const taskCell = s => { const task = (s.task || '').split('\n')[0];
+    return `${task ? `<div><b>${esc(task.length > 60 ? task.slice(0, 60) + '…' : task)}</b></div>` : ''}${guideTargetHtml(s.targets)}`; };
+  const order = list.map((s, i) => i).sort((a, b) => (list[b].dwell || 0) - (list[a].dwell || 0));
+  return `<div class="card">${head}
+    <div class="tbl-scroll"><table id="stuckTable"><thead><tr><th>卡死原因</th><th>卡死的任务</th><th>开始</th><th>结束</th><th>停留</th><th>归类</th><th>处理</th><th>来源</th><th>原因</th></tr></thead><tbody>
+    ${order.map(i => { const s = list[i]; return `<tr class="${rowCls(s)}"><td class="nowrap" data-grp>${groupBadgeOf(s.label)}</td><td>${taskCell(s)}</td>
+      <td class="nowrap mono" title="${fmtTime(s.start, tz)}">${fmtTime(s.start, tz).slice(11)}</td><td class="nowrap mono" title="${fmtTime(s.end, tz)}">${fmtTime(s.end, tz).slice(11)}</td>
+      <td class="nowrap"><b>${fmtDur(s.dwell)}</b></td>
+      <td class="nowrap"><select data-stuck="${i}">${opts(s)}</select></td>
+      <td class="nowrap"><select data-stuck="${i}" data-handled="1">${doneOpts(s)}</select></td>
+      <td class="nowrap" data-src>${srcCellHtml(s)}</td>
+      <td class="reason-cell"><input type="text" data-reason="${i}" value="${esc(s.reason || '')}" placeholder="填写原因…" maxlength="2000"></td></tr>`; }).join('')}
+    </tbody></table></div></div>`;
+}
+function saveStuckLabel(i, el) {
+  const d = cur.d, s = (d.stuck || [])[i];
+  if (!s) return;
+  const row = el.closest('tr');
+  const labelSel = row.querySelector('select[data-stuck]:not([data-handled])');
+  const handledSel = row.querySelector('select[data-handled]');
+  const reasonInput = row.querySelector('input[data-reason]');
+  const label = labelSel.value, status = Number(handledSel.value);
+  s.label = label; s.label_text = stuckText(label);
+  s.status = status; s.status_text = statusOf(status).label;
+  s.handled = status === 1;
+  s.reason = reasonInput ? reasonInput.value : s.reason;
+  if (s.source !== 'human') { s.source = 'human'; s.source_text = '人工标注'; }
+  if (s.ai_label) s.ai_overridden = s.ai_label !== s.label;
+  row.querySelector('[data-grp]').innerHTML = groupBadgeOf(s.label);
+  row.querySelector('[data-src]').innerHTML = srcCellHtml(s);
+  row.classList.toggle('unhandled', status === 0);
+  row.classList.toggle('pending', status === 2);
+  row.classList.add('src-row-human');
+  row.classList.remove('src-row-ai');
+  row.classList.toggle('src-row-overridden', !!s.ai_overridden);
+  recountStuck(d);
+  const src = RUNS.find(x => x.run_id === d.run_id);
+  if (src) {
+    ['stuck_count', 'stuck_seconds', 'stuck_unhandled', 'stuck_pending', 'stuck_handled', 'stuck_human', 'stuck_ai', 'stuck_overridden']
+      .concat(STUCK_CATS.map(c => 'stuck_' + c.code)).forEach(k => { src[k] = d[k]; });
+  }
+  const g = document.getElementById('ovStuckGroups'); if (g) g.innerHTML = stuckGroupsHtml(d);
+  const head = document.getElementById('stuckHead'); if (head) head.innerHTML = stuckBadge(d);
+  syncStuckBadges(s.anchor, s.label, s.source);
+  toast('标注已更新（仅本次演示）');
+}
+function renderOverview(el) {
+  const d = cur.d, tz = d.tz;
+  const total = d.decisions.length;
+  const by = {};
+  d.decisions.forEach(x => { by[x.outcome] = (by[x.outcome] || 0) + 1; });
+  const segs = OUTCOMES.filter(([code]) => by[code]).map(([code, label, color]) => `<i style="width:${by[code] / total * 100}%;background:${color}" title="${label} ${by[code]}"></i>`).join('');
+  const legend = OUTCOMES.filter(([code]) => by[code]).map(([code, label, color]) => `<span><i style="background:${color}"></i>${label} ${by[code]}</span>`).join('');
+  const avgMs = total ? Math.round(d.decisions.reduce((n, x) => n + x.ms, 0) / total) : 0;
+  const avgFrame = d.frames.length ? Math.round(d.frames.reduce((n, x) => n + x.ms, 0) / d.frames.length) : 0;
+  const fails = d.decisions.filter(x => x.outcome !== 'ok').map(x => `<div class="fail-row" data-jump="${x.seq}" title="查看该条决策">
+      <div>#${x.seq} · ${DECISION_KIND[x.kind] || x.kind}<div class="eg">${esc(x.action)}</div></div>
+      <div class="cnt">${outcomeText(x.outcome)}</div>
+      <div class="bar"><i style="width:100%;background:${outcomeColor(x.outcome)}"></i></div></div>`).join('');
+  const frameTotal = d.frames.length;
+  el.innerHTML = `<div class="ov-cols">
+      <div class="card"><div class="toolbar"><b>决策结局</b><span class="muted">共 ${total} 次模型决策</span></div>
+        <div class="stack">${segs || '<i style="width:100%;background:#e5e7eb"></i>'}</div>
+        <div class="stack-lg">${legend || '<span class="muted">暂无决策记录</span>'}</div>
+        ${fails ? `<div style="margin-top:10px">${fails}</div>` : `<div class="ov-note">本次跑测的模型决策全部成功返回。</div>`}
+      </div>
+      <div class="card"><div class="toolbar"><b>关键指标</b><span class="muted">本次跑测</span></div>
+        <table class="kv"><tbody>
+          <tr><td>平均决策耗时</td><td><b>${avgMs} ms</b></td></tr>
+          <tr><td>平均画面识别耗时</td><td><b>${avgFrame} ms</b></td></tr>
+          <tr><td>画面识别调用</td><td><b>${frameTotal}</b> 帧（${d.frame_sessions || 0} 段）</td></tr>
+          <tr><td>卡死段数</td><td><b>${d.stuck.length}</b> 段${d.stuck.length ? '，最长 ' + fmtDur(d.stuck_seconds) : ''}</td></tr>
+          <tr><td>跑测时长</td><td><b>${fmtDur(d.duration)}</b></td></tr>
+        </tbody></table>
+      </div>
+    </div>` + stuckHtml(d, tz);
+  el.querySelectorAll('.fail-row').forEach(row => row.onclick = () => { cur.decSel = Math.max(0, +row.dataset.jump - 1); setTab('decisions'); });
+  const table = document.getElementById('stuckTable');
+  if (table) {
+    table.onchange = e => {
+      const sel = e.target.closest('select[data-stuck]');
+      if (sel) saveStuckLabel(+sel.dataset.stuck, sel);
+      const inp = e.target.closest('input[data-reason]');
+      if (inp) { const s = cur.d.stuck[+inp.dataset.reason]; if (s) s.reason = inp.value; }
+    };
+  }
+}
+function tlBadge(x) {
+  if (x.kind === 'stuck') { const s = x.stuck; return `<span class="badge stuck-badge ${stuckCls(s.label)}" data-anchor="${esc(s.anchor)}" data-style="detail"${s.dwell ? ` data-dwell="${fmtDur(s.dwell)}"` : ''} title="归类：${esc(stuckText(s.label))}">卡死 · ${esc(stuckCat(s.label).short)}</span>`; }
+  if (x.kind === 'frame') return '<span class="badge src-ai">画面识别</span>';
+  if (x.kind === 'end') return '<span class="badge b-gray">跑测结束</span>';
+  return `<span class="badge ${TL_CLS[x.kind] || 'dt-wait'}">${esc(x.label)}</span>`;
+}
+function renderTimeline(el) {
+  const d = cur.d, tz = d.tz;
+  const rows = d.timeline.map(x => {
+    const cls = x.kind === 'stuck' ? 'stuck' : x.kind === 'frame' ? 'vs' : '';
+    return `<div class="tl-row ${cls}"><div class="mono">${fmtClock(x.t, tz)}</div><div>${tlBadge(x)}</div><div>${esc(x.text)}</div></div>`;
+  }).join('');
+  el.innerHTML = `<div class="card"><div class="toolbar"><b>时间线</b><span class="muted">共 ${d.timeline.length} 条记录</span></div>
+    <div class="tl">${rows || '<div class="empty">暂无时间线数据</div>'}</div></div>`;
+}
+function renderDecisions(el) {
+  const d = cur.d;
+  if (!d.decisions.length) { el.innerHTML = '<div class="card"><div class="empty">本次跑测没有模型决策记录</div></div>'; return; }
+  if (cur.decSel == null || cur.decSel < 0 || cur.decSel >= d.decisions.length) cur.decSel = 0;
+  const list = d.decisions.map((x, i) => `<div class="item${i === cur.decSel ? ' on' : ''}" data-dec="${i}">
+    <div class="l1"><b>#${x.seq}</b><span class="badge ${TL_CLS[x.kind] || 'dt-wait'}">${DECISION_KIND[x.kind] || x.kind}</span><span class="muted" style="margin-left:auto">${fmtClock(x.t, d.tz)}</span></div>
+    <div class="l2">${esc(x.action)}</div></div>`).join('');
+  el.innerHTML = `<div class="split"><div class="list">${list}</div><div class="card" id="decDetail"></div></div>`;
+  el.querySelectorAll('.item').forEach(item => item.onclick = () => { cur.decSel = +item.dataset.dec; renderDecisions(el); });
+  const x = d.decisions[cur.decSel], box = document.getElementById('decDetail');
+  if (!box || !x) return;
+  const cls = TL_CLS[x.kind] || 'dt-wait';
+  const badgeCls = x.outcome === 'ok' ? 'b-ok' : x.outcome === 'cancelled' ? 'b-gray' : 'b-warn';
+  const note = x.outcome === 'ok' ? '模型返回可执行决策，已正常执行。' : x.outcome === 'cancelled' ? '该次请求被后续决策取代而取消，未影响任务推进。' : '请求超时，跑测已尝试重新决策。';
+  box.innerHTML = `<div class="head"><div class="row">
+      <h2 style="margin:0;font-size:17px">决策 #${x.seq}</h2>
+      <span class="badge ${cls}">${DECISION_KIND[x.kind] || x.kind}</span>
+      <span class="badge ${badgeCls}">${outcomeText(x.outcome)}</span></div></div>
+    <div class="kvs" style="margin-top:10px"><div><span>时间</span>${fmtClock(x.t, d.tz)}</div><div><span>耗时</span><b>${x.ms} ms</b></div><div><span>轮次</span>#${x.seq} / ${d.decisions.length}</div></div>
+    <h4>输入摘要</h4><pre>${esc(x.input)}</pre>
+    <h4>决策结果</h4><pre class="decision">${esc(x.action)}</pre>
+    <h4>说明</h4><div class="muted">${note}</div>`;
+}
+function renderFrames(el) {
+  const d = cur.d;
+  if (!d.frames.length) { el.innerHTML = '<div class="card"><div class="empty">本次跑测没有画面识别记录</div></div>'; return; }
+  const avg = Math.round(d.frames.reduce((n, x) => n + x.ms, 0) / d.frames.length);
+  const cards = d.frames.map(f => `<div class="card frame-card">
+      <div class="ph"><span class="ph-tag">示例画面 ${f.seq}</span><i class="ph-bar"></i><i class="ph-box"></i><i class="ph-btn"></i></div>
+      <div class="frame-meta"><b>#${f.seq}</b><span class="muted">${fmtClock(f.t, d.tz)}</span><span class="badge ${f.result === 'ok' ? 'b-ok' : 'b-warn'}">${esc(f.note)}</span><span class="muted" style="margin-left:auto">${f.ms} ms</span></div>
+      <table class="kv"><tbody>
+        <tr><td>画面</td><td>${esc(f.scene)}</td></tr>
+        <tr><td>识别内容</td><td>${esc(f.read)}</td></tr>
+        <tr><td>执行动作</td><td>${esc(f.action)}</td></tr>
+      </tbody></table></div>`).join('');
+  el.innerHTML = `<div class="sessions"><div class="sess on"><b>会话 1</b> · ${d.frames.length} 帧 · 平均 ${avg} ms</div></div>
+    <div class="frame-cards">${cards}</div>`;
+}
+function renderStates(el) {
+  const d = cur.d;
+  if (!d.states.length) { el.innerHTML = '<div class="card"><div class="empty">本次跑测没有流程流转记录</div></div>'; return; }
+  const rows = d.states.map(s => `<tr><td class="mono nowrap">${fmtClock(s.t, d.tz)}</td>
+    <td class="nowrap"><span class="badge b-gray">${esc(s.from)}</span> → <span class="badge mode-agent">${esc(s.to)}</span></td>
+    <td>${esc(s.note)}</td></tr>`).join('');
+  el.innerHTML = `<div class="card"><div class="toolbar"><b>流程流转</b><span class="muted">共 ${d.states.length} 次状态切换</span></div>
+    <table><thead><tr><th>时间</th><th>阶段变化</th><th>说明</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+renderNav('list');
+route();
+</script>
+</body>
+</html>
